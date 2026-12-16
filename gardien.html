@@ -6,7 +6,7 @@
 <title>Gardien - Les Pionniers</title>
 <style>
 body{font-family:Arial;text-align:center;padding:15px;background:#0f172a;color:white}
-.carte{background:white;color:black;padding:20px;border-radius:20px;max-width:400px;margin:auto}
+.carte{background:white;color:black;padding:20px;border-radius:20px;max-width:420px;margin:auto}
 .autorise{background:#16a34a;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
 .bloque{background:#dc2626;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
 .orange{background:#f59e0b;color:white;padding:20px;border-radius:15px;font-size:26px;font-weight:bold;margin-top:15px}
@@ -14,6 +14,10 @@ input{padding:12px;font-size:18px;width:80%;margin:5px;border-radius:10px;border
 button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:none;border-radius:10px;margin-top:10px}
 .photo{width:120px;height:120px;border-radius:50%;background:#e2e8f0;margin:auto;font-size:60px;line-height:120px;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover}
+.separateur{border-top:2px dashed #cbd5e1;margin:20px 0;padding-top:15px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border:1px solid #e2e8f0;padding:8px;text-align:left}
+th{background:#1e3a8a;color:white}
 </style>
 </head>
 <body>
@@ -24,13 +28,11 @@ button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:no
   <input id="matriculeInput" placeholder="Ex: 2026-031">
   <br>
   <button onclick="verifier()">VÉRIFIER</button>
-  <p style="color:#64748b">Ou scanne le QR, la page va se remplir toute seule.</p>
 </div>
 
 <script>
-// SECOURS si eleves.json n'est pas encore là - juste Karim
 const ELEVES_SECOURS = {
-  "2026-031": { nom: "KARIM SALAM", classe: "2nde A", photo: "photo-karim.jpg", paiement: { total: 75000, paye: 50000, reste: 25000 } }
+  "2026-031": { nom: "KARIM SALAM", classe: "2nde A", code: "2580", photo: "photo-karim.jpg", notes: { "Maths": [16,14], "PC": [15,18] }, paiement: { total: 75000, paye: 50000, reste: 25000 } }
 };
 
 function verifier(){
@@ -44,60 +46,41 @@ async function chargerEleves(){
     if(!res.ok) throw new Error("pas de fichier");
     const liste = await res.json();
     const obj = {};
-    liste.forEach(e => { obj[String(e.matricule)] = e; });
+    liste.forEach(e => obj[String(e.matricule)] = e);
     return obj;
-  }catch(e){
-    return ELEVES_SECOURS;
-  }
+  }catch(e){ return ELEVES_SECOURS; }
 }
 
 async function demarrer(){
   const params = new URLSearchParams(window.location.search);
   const matricule = params.get("matricule");
   if(!matricule) return;
-
   document.getElementById("matriculeInput").value = matricule;
   const ELEVES = await chargerEleves();
-  let eleve = ELEVES[String(matricule)] || null;
-
+  const eleve = ELEVES[String(matricule)];
   if(!eleve){
-    document.getElementById("resultat").innerHTML = "<h3>Élève introuvable</h3><p>Matricule : "+matricule+"</p><button onclick='location.href=\"gardien.html\"'>Retour</button>";
+    document.getElementById("resultat").innerHTML = "<h3>Élève introuvable</h3><p>" + matricule + "</p><button onclick='location.href=\"gardien.html\"'>Retour</button>";
     return;
   }
+  window._eleve = eleve;
+  window._matricule = matricule;
 
-  // ===== PAIEMENT : on comprend les 2 formats =====
-  // Format 1 tableau : paye: true/false
-  // Format 2 gardien : paiement: {total, paye, reste}
+  // ===== HAUT : GARDIEN - AUTORISATION =====
   let statutHtml = "", paiementTxt = "", detailPaiement = "";
-
   if(eleve.paiement && typeof eleve.paiement === "object"){
     const reste = eleve.paiement.reste || 0;
-    if(reste === 0){
-      statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>';
-      paiementTxt = "Payé ✅";
-    } else {
-      statutHtml = '<div class="bloque">❌ BLOQUÉ<br><small>Reste ' + reste + ' F</small></div>';
-      paiementTxt = "Non Payé ❌ - Reste " + reste + " F";
-    }
+    if(reste === 0){ statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>'; paiementTxt = "Payé ✅"; }
+    else { statutHtml = '<div class="bloque">❌ NON AUTORISÉ<br><small>Reste ' + reste + ' F</small></div>'; paiementTxt = "Non Payé ❌ - Reste " + reste + " F"; }
     detailPaiement = "Total " + (eleve.paiement.total||"-") + " F - Payé " + (eleve.paiement.paye||0) + " F - Reste " + reste + " F";
-  } else if(eleve.paye === true || eleve.paye === "payé" || eleve.paye === "Payé"){
-    statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>';
-    paiementTxt = "Payé ✅";
-    detailPaiement = "Payé";
+  } else if(eleve.paye === true){
+    statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>'; paiementTxt = "Payé ✅"; detailPaiement = "Payé";
   } else if(eleve.paye === false){
-    statutHtml = '<div class="bloque">❌ BLOQUÉ<br><small>Non payé</small></div>';
-    paiementTxt = "Non Payé ❌";
-    detailPaiement = "Non payé";
+    statutHtml = '<div class="bloque">❌ NON AUTORISÉ<br><small>Non payé</small></div>'; paiementTxt = "Non Payé ❌"; detailPaiement = "Non payé";
   } else {
-    // Si on ne sait pas, on ne bloque PAS à tort
-    statutHtml = '<div class="orange">⚠️ PAIEMENT NON RENSEIGNÉ<br><small>Demander au directeur</small></div>';
-    paiementTxt = "Non renseigné";
-    detailPaiement = "Pas d'info paiement pour cet élève";
+    statutHtml = '<div class="orange">⚠️ PAIEMENT NON RENSEIGNÉ</div>'; paiementTxt = "Non renseigné"; detailPaiement = "Pas d'info paiement";
   }
 
-  const photoHtml = eleve.photo
-    ? '<div class="photo"><img src="' + eleve.photo + '" onerror="this.style.display=\'none\'"></div>'
-    : '<div class="photo">👤</div>';
+  const photoHtml = eleve.photo ? '<div class="photo"><img src="'+eleve.photo+'" onerror="this.style.display=\'none\'"></div>' : '<div class="photo">👤</div>';
 
   document.getElementById("resultat").innerHTML = `
     ${photoHtml}
@@ -106,8 +89,37 @@ async function demarrer(){
     <p>${detailPaiement}</p>
     <p>Paiement : <b>${paiementTxt}</b></p>
     ${statutHtml}
+
+    <!-- ===== BAS : PARENT - CODE POUR NOTES ===== -->
+    <div class="separateur">
+      <h3>👨‍👩‍👧 Espace Parent</h3>
+      <p style="color:#64748b">Entrez le code parent pour voir les notes</p>
+      <input id="codeInput" inputmode="numeric" placeholder="Code à 4 chiffres" maxlength="4">
+      <br><button onclick="verifierCode()">VOIR LES NOTES</button>
+      <p id="msg-code" style="color:#dc2626;font-weight:bold"></p>
+      <div id="zone-notes"></div>
+    </div>
     <br><button onclick='location.href="gardien.html"'>Scanner suivant ➡️</button>
   `;
+}
+
+function verifierCode(){
+  const codeTape = document.getElementById("codeInput").value.trim();
+  const eleve = window._eleve;
+  if(codeTape !== String(eleve.code)){
+    document.getElementById("msg-code").textContent = "❌ Code incorrect";
+    return;
+  }
+  let lignes = "";
+  const notes = eleve.notes || {};
+  for(let m in notes){ lignes += `<tr><td>${m}</td><td>${Array.isArray(notes[m]) ? notes[m].join(" - ") : notes[m]}</td></tr>`; }
+  if(!lignes) lignes = "<tr><td colspan='2'>Pas encore de notes</td></tr>";
+  document.getElementById("zone-notes").innerHTML = `
+    <h3>📚 Notes de ${eleve.nom}</h3>
+    <table><tr><th>Matière</th><th>Notes</th></tr>${lignes}</table>
+  `;
+  document.getElementById("msg-code").textContent = "✅ Code correct";
+  document.getElementById("msg-code").style.color = "#16a34a";
 }
 demarrer();
 </script>
