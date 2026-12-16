@@ -296,13 +296,12 @@ function retournerEleve(index) {
 
 function voirCarte(index) {
   let eleve = eleves[index];
-  localStorage.setItem("eleveSelectionne", eleve.nom);
   ouvrirDansTerminal("carte.html?matricule=" + eleve.matricule, "💳 Carte - " + eleve.nom);
 }
 
+
 function voirNotes(index) {
   let eleve = eleves[index];
-  localStorage.setItem("eleveSelectionne", eleve.nom);
   ouvrirDansTerminal("note.html?matricule=" + eleve.matricule, "📚 Notes - " + eleve.nom);
 }
 

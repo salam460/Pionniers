@@ -148,18 +148,46 @@
 
 <script>
   // Ouvrir une page DANS le terminal, pas en nouvel onglet
+  // Le titre est recalculé depuis le matricule dans l'URL, pas depuis l'ancien localStorage
   function ouvrirDansTerminal(url, titre){
-    document.getElementById("titre-interne").textContent = titre;
+    let titreFinal = titre;
+    try {
+      const m = url.match(/matricule=([^&]+)/);
+      if (m) {
+        const mat = decodeURIComponent(m[1]);
+        let nom = null;
+
+        // 1. Cherche dans le tableau ELEVES si il existe
+        if (window.ELEVES && window.ELEVES[mat]) nom = window.ELEVES[mat].nom;
+
+        // 2. Sinon cherche dans les élèves sauvés
+        if (!nom) {
+          try {
+            const list = JSON.parse(localStorage.getItem("eleves") || "[]");
+            const f = list.find(e => e.matricule === mat || e.id === mat);
+            if (f) nom = f.nom;
+          } catch(e) {}
+        }
+
+        // 3. Si on a trouvé le vrai nom, on refait le titre
+        if (nom) {
+          if (url.includes("carte.html")) titreFinal = "Carte - " + nom;
+          else if (url.includes("parent.html")) titreFinal = "Parent - " + nom;
+          else if (url.includes("gardien.html")) titreFinal = "Gardien - " + nom;
+          else titreFinal = titre + " - " + nom;
+        }
+      }
+    } catch(e) {}
+
+    document.getElementById("titre-interne").textContent = titreFinal;
     document.getElementById("iframe-interne").src = url;
     document.getElementById("fenetre-interne").classList.add("ouverte");
   }
   function fermerFenetre(){
     document.getElementById("fenetre-interne").classList.remove("ouverte");
     document.getElementById("iframe-interne").src = "";
-    // On rafraîchit la liste au cas où tu as modifié notes / paiement
     if(typeof afficherEleves === "function") afficherEleves();
   }
-  // Si on clique sur le fond noir, on ferme
   document.getElementById("fenetre-interne").addEventListener("click", function(e){
     if(e.target.id === "fenetre-interne") fermerFenetre();
   });

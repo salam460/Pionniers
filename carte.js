@@ -1,49 +1,47 @@
-/* CARTE.JS PROPRE - Carte = Photo + Nom + Classe + Matricule + QR UNIQUEMENT */
+/* ==========================================
+   CARTE.JS - PROPRE
+   Carte = Photo + Nom + Classe + Matricule + QR
+   Le nom vient du TABLEAU, jamais d'une liste en dur
+   ========================================== */
+
 const LIEN_SITE = "https://salam460.github.io/Pionniers";
 
-const ELEVES = {
-  "2026-031": {
-    nom: "CHEIKH GUEYE",
-    classe: "2nde A",
-    code: "2580",
-    photo: "photo-cheikh.jpg",
-    notes: { "Maths": [16, 14], "PC": [15, 18], "SVT": [13, 12], "Français": [11, 10] },
-    paiement: { total: 75000, paye: 50000, reste: 25000 }
-  },
-  "2025-021": {
-    nom: "FATOU SALAM MBENGUE",
-    classe: "Terminale",
-    code: "2025",
-    photo: "photo-fatou.jpg",
-    notes: { "Maths": [14, 14], "Français": [14, 14], "Anglais": [12, 12] },
-    paiement: { total: 75000, paye: 75000, reste: 0 }
-  }
+// Secours si le tableau est vide - MÊME liste que tableau.js
+const ELEVES_SECOURS = {
+  "2026-001": { nom: "Awa Diallo", classe: "Terminale A", photo: "photo-2026-001.jpg" },
+  "2026-002": { nom: "Moussa Fall", classe: "Terminale A", photo: "photo-2026-002.jpg" },
+  "2026-003": { nom: "Fatou Ndiaye", classe: "1ère A", photo: "photo-2026-003.jpg" },
+  "2026-004": { nom: "Ibrahima Sow", classe: "2nde B", photo: "photo-2026-004.jpg" },
 };
 
 let photoChoisie = null;
 
 function getEleve() {
   const params = new URLSearchParams(window.location.search);
-  const matriculeURL = params.get("matricule") || params.get("id");
-  if (matriculeURL && ELEVES[matriculeURL]) {
-    ELEVES[matriculeURL].matricule = matriculeURL;
-    return ELEVES[matriculeURL];
-  }
-  // Si pas de matricule dans l'URL, on ne devine PAS, on prend Cheikh par défaut
-  ELEVES["2026-031"].matricule = "2026-031";
-  return ELEVES["2026-031"];
+  const mat = params.get("matricule") || params.get("id") || "2026-001";
+
+  // 1. VRAIE LISTE : celle du tableau
+  try {
+    const sauves = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
+    const trouve = sauves.find(e => String(e.matricule) === String(mat));
+    if (trouve) return { ...trouve, matricule: mat };
+  } catch(e) {}
+
+  // 2. SECOURS
+  if (ELEVES_SECOURS[mat]) return { ...ELEVES_SECOURS[mat], matricule: mat };
+
+  return { matricule: mat, nom: "Élève introuvable", classe: "-", photo: "" };
 }
 
 function afficherEleve() {
   const eleve = getEleve();
-  if (!eleve) return;
   document.getElementById("nom-carte").textContent = eleve.nom;
   document.getElementById("classe-carte").textContent = eleve.classe;
   document.getElementById("matricule-carte").textContent = eleve.matricule;
 
-  const photoSauvee = eleve.photo || localStorage.getItem("photo_" + eleve.matricule);
-  if (photoSauvee) {
-    const img = document.getElementById("photo-eleve");
+  const photoSauvee = localStorage.getItem("photo_" + eleve.matricule) || eleve.photo;
+  const img = document.getElementById("photo-eleve");
+  if (photoSauvee && img) {
     img.src = photoSauvee;
     img.style.display = "block";
     document.getElementById("photo-defaut").style.display = "none";
