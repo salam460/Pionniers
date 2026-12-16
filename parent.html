@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vérification Élève - Les Pionniers</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #f1f5f9; margin: 0; padding: 16px; display: flex; justify-content: center; }
+    .carte { background: white; width: 100%; max-width: 420px; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.15); text-align: center; padding-bottom: 20px; }
+    .haut { background: linear-gradient(90deg, #1e3a8a, #2563eb); color: white; padding: 18px; }
+    .haut .verifie { font-size: 20px; font-weight: 800; }
+    .haut .ecole { font-size: 12px; color: #dbeafe; margin-top: 4px; letter-spacing: 1px; }
+    .photo { width: 130px; height: 160px; object-fit: cover; border-radius: 14px; margin: 18px auto 10px auto; background: #e2e8f0; display: block; border: 3px solid #1e3a8a; }
+    .nom { font-size: 24px; font-weight: 800; margin: 0; color: #0f172a; text-transform: uppercase; }
+    .info { color: #475569; margin: 6px 0; font-size: 15px; }
+    .info b { color: #1e3a8a; }
+    .statut-ok { background: #dcfce7; color: #166534; padding: 12px; border-radius: 12px; margin: 16px; font-weight: 800; font-size: 17px; }
+    .statut-non { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 12px; margin: 16px; font-weight: 800; font-size: 17px; }
+    .choix { display: flex; gap: 10px; justify-content: center; margin: 10px 16px; }
+    .choix button { flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #e2e8f0; background: white; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .choix button.active { background: #1e3a8a; color: white; border-color: #1e3a8a; }
+    .btn-notes { display: none; background: #f59e0b; color: white; border: none; padding: 13px 20px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; margin: 10px auto 0 auto; }
+    .bas { font-size: 11px; color: #94a3b8; margin-top: 16px; letter-spacing: 0.5px; }
+  </style>
+</head>
+<body>
+
+  <div class="carte">
+    <div class="haut">
+      <div class="verifie">✅ ÉLÈVE VÉRIFIÉ</div>
+      <div class="ecole">LES PIONNIERS DE RUFISQUE - DSDIGITAL</div>
+    </div>
+
+    <img id="photo" class="photo" src="" alt="Photo" style="display:none;">
+    <div id="photo-defaut" style="font-size:70px; margin:18px 0 10px 0;">👤</div>
+
+    <h1 class="nom" id="nom">...</h1>
+    <p class="info">Classe : <b id="classe">...</b></p>
+    <p class="info">Matricule : <b id="matricule">...</b></p>
+
+    <!-- STATUT : GARDIEN + PARENT -->
+    <div id="statut" class="statut-ok">🟢 AUTORISÉ À ENTRER</div>
+
+    <!-- CHOIX : QUI SCANNE ? -->
+    <div class="choix">
+      <button id="btn-gardien" class="active" onclick="choisirRole('gardien')">🛡️ Gardien</button>
+      <button id="btn-parent" onclick="choisirRole('parent')">👨‍👩‍👦 Parent</button>
+    </div>
+
+    <!-- BOUTON NOTES : SEULEMENT POUR PARENT -->
+    <button id="btn-notes" class="btn-notes" onclick="voirNotes()">📚 Voir les notes</button>
+
+    <p class="bas">CARTE ÉLÈVE CONNECTÉE - DSDIGITAL<br>Vérifié le <span id="date"></span></p>
+  </div>
+
+<script>
+  let eleveActuel = null;
+
+  // Récupérer matricule dans le lien : ?matricule=2026-031
+  let params = new URLSearchParams(window.location.search);
+  let matriculeURL = params.get("matricule");
+  let roleURL = params.get("role"); // gardien ou parent
+
+  // Chercher l'élève dans les élèves enregistrés (si on est sur le même téléphone/PC)
+  let eleves = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
+  if (matriculeURL) eleveActuel = eleves.find(e => e.matricule === matriculeURL);
+
+  // Si pas trouvé (ex : téléphone du directeur qui n'a pas la liste), on affiche quand même le matricule
+  // et on met un exemple pour la démo de demain
+  if (!eleveActuel && matriculeURL) {
+    // Démo : Cheikh Gueye
+    if (matriculeURL === "2026-031") {
+      eleveActuel = { nom: "Cheikh Gueye", classe: "Terminale A", matricule: "2026-031", autorise: true };
+    } else {
+      eleveActuel = { nom: "Élève " + matriculeURL, classe: "...", matricule: matriculeURL, autorise: true };
+    }
+  }
+
+  if (eleveActuel) {
+    document.getElementById("nom").textContent = eleveActuel.nom;
+    document.getElementById("classe").textContent = eleveActuel.classe;
+    document.getElementById("matricule").textContent = eleveActuel.matricule;
+    if (eleveActuel.photo) {
+      let img = document.getElementById("photo");
+      img.src = eleveActuel.photo;
+      img.style.display = "block";
+      document.getElementById("photo-defaut").style.display = "none";
+    }
+    // Statut : autorisé ou non - si tu as un champ "autorise" ou "paye", on l'utilise
+    let autorise = eleveActuel.autorise !== false;
+    let statut = document.getElementById("statut");
+    if (autorise) {
+      statut.className = "statut-ok";
+      statut.textContent = "🟢 AUTORISÉ À ENTRER";
+    } else {
+      statut.className = "statut-non";
+      statut.textContent = "🔴 NON AUTORISÉ";
+    }
+  }
+
+  function choisirRole(role) {
+    document.getElementById("btn-gardien").classList.toggle("active", role === "gardien");
+    document.getElementById("btn-parent").classList.toggle("active", role === "parent");
+    // Parent voit le bouton Notes, Gardien ne le voit pas
+    document.getElementById("btn-notes").style.display = role === "parent" ? "block" : "none";
+  }
+
+  function voirNotes() {
+    if (eleveActuel) {
+      window.location.href = "note.html?matricule=" + eleveActuel.matricule;
+    }
+  }
+
+  document.getElementById("date").textContent = new Date().toLocaleDateString("fr-FR");
+  if (roleURL === "parent") choisirRole("parent");
+  else choisirRole("gardien");
+</script>
+
+</body>
+</html>

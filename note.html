@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Notes de l'élève</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+    .carte { background: white; max-width: 650px; margin: auto; padding: 20px; border-radius: 10px; }
+    h2 { text-align: center; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { border: 1px solid #ddd; padding: 8px; text-align: center; }
+    td:first-child { text-align: left; font-weight: bold; }
+    input { width: 55px; padding: 5px; text-align: center; }
+    .moy-matiere { font-weight: bold; background: #eef2ff; }
+    button { padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="bandeau-paiement" style="text-align:center;padding:15px;border-radius:10px;font-size:22px;font-weight:bold;background:#eee;">
+  ⏳ Vérification du paiement...
+  </div>
+  <div class="carte">
+    <h2>📚 Notes de l'élève</h2>
+    <p><b>Nom :</b> <span id="nom-eleve">...</span></p>
+    <p><b>Classe :</b> <span id="classe-eleve">...</span></p>
+    <p><b>Matricule :</b> <span id="matricule-eleve">...</span></p>
+    <p><b>Code Secret Parent :</b> <input id="code-secret" type="text" maxlength="4" placeholder="Ex: 1234" style="width:80px; padding:5px; text-align:center;"> <small>Seul le parent connaît ce code</small></p>
+
+    <table>
+      <tr><th>Matière</th><th>Devoir 1</th><th>Devoir 2</th><th>Devoir 3</th><th>Devoir 4</th><th style="display:none;">Moyenne</th></tr>
+      <tr><td>Maths</td><td><input id="Maths-d1" type="number" min="0" max="20"></td><td><input id="Maths-d2" type="number" min="0" max="20"></td><td><input id="Maths-d3" type="number" min="0" max="20"></td><td><input id="Maths-d4" type="number" min="0" max="20"></td><td id="Maths-moy" class="moy-matiere" style="display:none;">-</td></tr>
+      <tr><td>Français</td><td><input id="Francais-d1" type="number" min="0" max="20"></td><td><input id="Francais-d2" type="number" min="0" max="20"></td><td><input id="Francais-d3" type="number" min="0" max="20"></td><td><input id="Francais-d4" type="number" min="0" max="20"></td><td id="Francais-moy" class="moy-matiere" style="display:none;">-</td></tr>
+      <tr><td>Anglais</td><td><input id="Anglais-d1" type="number" min="0" max="20"></td><td><input id="Anglais-d2" type="number" min="0" max="20"></td><td><input id="Anglais-d3" type="number" min="0" max="20"></td><td><input id="Anglais-d4" type="number" min="0" max="20"></td><td id="Anglais-moy" class="moy-matiere" style="display:none;">-</td></tr>
+      <tr><td>Histoire-Géo</td><td><input id="Histoire-d1" type="number" min="0" max="20"></td><td><input id="Histoire-d2" type="number" min="0" max="20"></td><td><input id="Histoire-d3" type="number" min="0" max="20"></td><td><input id="Histoire-d4" type="number" min="0" max="20"></td><td id="Histoire-moy" class="moy-matiere" style="display:none;">-</td></tr>
+      <tr><td>Physique-Chimie</td><td><input id="Physique-d1" type="number" min="0" max="20"></td><td><input id="Physique-d2" type="number" min="0" max="20"></td><td><input id="Physique-d3" type="number" min="0" max="20"></td><td><input id="Physique-d4" type="number" min="0" max="20"></td><td id="Physique-moy" class="moy-matiere" style="display:none;">-</td></tr>
+      <tr><td>SVT</td><td><input id="SVT-d1" type="number" min="0" max="20"></td><td><input id="SVT-d2" type="number" min="0" max="20"></td><td><input id="SVT-d3" type="number" min="0" max="20"></td><td><input id="SVT-d4" type="number" min="0" max="20"></td><td id="SVT-moy" class="moy-matiere" style="display:none;">-</td></tr>
+    </table>
+
+    <hr>
+    <h3>💰 Paiement Mensualité</h3>
+    <label>Mois :</label>
+    <select id="mois-paiement">
+      <option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option>
+    </select>
+    <br><br>
+    <label>Montant :</label>
+    <input type="number" id="montant-paiement" value="10000">
+    <br><br>
+    <button onclick="marquerPaiement(true)" style="background:green;color:white;padding:10px;">✅ Marquer comme PAYÉ</button>
+    <button onclick="marquerPaiement(false)" style="background:red;color:white;padding:10px;">❌ Marquer comme NON PAYÉ</button>
+    <p id="statut-paiement"></p>
+    <hr>
+    <p style="display:none;"><b>Moyenne Générale : <span id="moyenne">...</span> / 20</b></p>
+    <p style="text-align:center;">
+      <button onclick="sauvegarderNotes()">💾 Enregistrer les notes</button>
+      <button onclick="window.print()">🖨️ Imprimer</button>
+    </p>
+  </div>
+  <script src="note.js"></script>
+  <script>
+// FIX : Le mois ne retourne plus à Septembre après F5
+// On prend le mois mémorisé, sinon le mois en cours = Décembre
+const moisActuel = new Date().toLocaleString('fr-FR', {month:'long'});
+const moisDefaut = moisActuel.charAt(0).toUpperCase() + moisActuel.slice(1); // Décembre
+
+const selectMois = document.getElementById("mois-paiement");
+if (selectMois) {
+  const moisSauve = localStorage.getItem("mois_selectionne") || moisDefaut;
+  selectMois.value = moisSauve;
+  // Quand tu changes de mois, on le mémorise
+  selectMois.addEventListener("change", function(){
+    localStorage.setItem("mois_selectionne", this.value);
+  });
+}
+</script>
+</body>
+</html>

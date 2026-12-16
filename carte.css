@@ -1,0 +1,265 @@
+/* ==================================================
+   CARTE.CSS - Carte PVC Les Pionniers de Rufisque
+   Taille réelle carte bancaire
+   ================================================== */
+
+* { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+
+body {
+  background: #f1f5f9;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.titre-page {
+  text-align: center;
+  color: #334155;
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0 0 15px 0;
+}
+
+/* --- CARTE PVC - DEVANT / DERRIÈRE --- */
+.carte-pvc {
+  width: 540px;
+  max-width: 95vw;
+  min-height: 340px;
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.carte-pvc.devant {
+  border: 1px solid #e2e8f0;
+}
+
+.carte-pvc.derriere {
+  background: #1e3a8a;
+  color: white;
+  padding: 0;
+  align-items: center;
+  text-align: center;
+}
+
+/* --- HAUT DE LA CARTE --- */
+.haut-carte {
+  background: linear-gradient(90deg, #1e3a8a, #2563eb);
+  color: white;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-entete {
+  background: #f59e0b;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.titre-entete {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  line-height: 1.2;
+}
+
+.nom-ecole {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.sous-titre {
+  font-size: 11px;
+  color: #dbeafe;
+  letter-spacing: 1px;
+}
+
+.annee {
+  background: white;
+  color: #1e3a8a;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* --- MILIEU DE LA CARTE --- */
+.milieu-carte {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 16px 10px 16px;
+  flex: 1;
+}
+
+/* PHOTO - SANS CARRÉ BLEU */
+.zone-photo {
+  width: 110px;
+  height: 135px;
+  background: #e2e8f0;
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.zone-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#photo-defaut {
+  font-size: 55px;
+  color: #94a3b8;
+}
+
+/* INFOS ÉLÈVE */
+.infos-pvc {
+  flex: 1;
+  min-width: 0;
+}
+
+.infos-pvc h2 {
+  margin: 0 0 8px 0;
+  font-size: 22px;
+  color: #0f172a;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.infos-pvc p {
+  margin: 5px 0;
+  font-size: 14px;
+  color: #475569;
+}
+
+.infos-pvc b {
+  color: #1e3a8a;
+}
+
+/* QR - DÉCALÉ À DROITE */
+.qr-pvc {
+  margin-left: 14px;
+  transform: translateX(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.qr-pvc span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #64748b;
+}
+
+#qr-carte img {
+  display: block;
+}
+
+/* --- BAS DE LA CARTE - CENTRÉ, PETIT --- */
+.bas-carte {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  color: #1e40af;
+  padding: 6px 0 10px 0;
+  width: 100%;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* --- VERSO --- */
+.bande-noire {
+  width: 100%;
+  height: 55px;
+  background: #0f172a;
+  margin-top: 22px;
+}
+
+.texte-dos {
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 0 20px;
+  margin: 20px 0 0 0;
+}
+
+.signature-dos {
+  font-weight: 800;
+  font-size: 13px;
+  margin: 18px 0 4px 0;
+  color: #fde68a;
+}
+
+.petit-dos {
+  font-size: 11px;
+  opacity: 0.8;
+  margin: 0 0 20px 0;
+}
+
+/* --- BOUTONS --- */
+.bouton-photo,
+.bouton-imprimer {
+  background: #1e3a8a;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.bouton-photo { background: #2563eb; }
+
+.bouton-enregistrer {
+  background: #16a34a;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+/* --- TÉLÉPHONE --- */
+@media (max-width: 600px) {
+  .carte-pvc { min-height: auto; }
+  .haut-carte { padding: 12px; }
+  .nom-ecole { font-size: 15px; }
+  .annee { display: none; }
+  .milieu-carte { padding: 14px 12px 8px 12px; gap: 10px; }
+  .zone-photo { width: 90px; height: 112px; }
+  .infos-pvc h2 { font-size: 18px; }
+  .qr-pvc { margin-left: 6px; transform: translateX(4px); }
+}

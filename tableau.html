@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Tableau de Bord - Les Pionniers</title>
+  <link rel="stylesheet" href="tableau.css">
+  <style>
+    /* ===== FENETRE INTERNE ===== */
+    #fenetre-interne{
+      display:none;
+      position:fixed;
+      top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.6);
+      z-index:9999;
+      justify-content:center;
+      align-items:center;
+      padding:15px;
+    }
+    #fenetre-interne.ouverte{ display:flex; }
+    .boite-interne{
+      background:white;
+      width:100%;
+      max-width:950px;
+      height:92vh;
+      border-radius:12px;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      box-shadow:0 10px 40px rgba(0,0,0,0.3);
+    }
+    .barre-interne{
+      background:#1e293b;
+      color:white;
+      padding:12px 15px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .barre-interne b{ font-size:16px; }
+    .barre-interne button{
+      background:#ef4444;
+      color:white;
+      border:none;
+      padding:8px 14px;
+      border-radius:8px;
+      font-size:15px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+    #iframe-interne{
+      flex:1;
+      width:100%;
+      border:none;
+      background:white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENTÊTE ÉCOLE -->
+<header class="entete-ecole">
+  <div class="logo-ecole">🎓</div>
+  <div>
+    <h1>Les Pionniers de Rufisque</h1>
+    <p>Excellence • Discipline • Réussite &nbsp;|&nbsp; Tableau de Bord</p>
+  </div>
+  <div class="badge-annee">2025 - 2026</div>
+</header>
+
+  <!-- BARRE DE RECHERCHE -->
+  <div class="barre">
+    <input type="text" id="recherche" placeholder="Rechercher nom ou matricule..." oninput="afficherEleves()">
+
+    <select id="filtreClasse" onchange="afficherEleves()">
+     <option value="Toutes">Toutes les classes</option>
+     <option value="2nde A">2nde A</option>
+     <option value="2nde B">2nde B</option>
+     <option value="1ère A">1ère A</option>
+     <option value="1ère B">1ère B</option>
+     <option value="Terminale A">Terminale A</option>
+     <option value="Terminale B">Terminale B</option>
+    <option value="Diplômé">Diplômé</option>
+   </select>
+  </div>
+  <!-- ✅ NOUVEAU : CARTES DES CLASSES - À AJOUTER ICI -->
+  <div id="cartes-classes"></div>
+  <div id="total" style="text-align:center; font-weight:800; color:#1e3a8a; font-size:16px; margin:10px 0;"></div>
+    <!-- BOUTONS TRANSFERT - Pour le directeur -->
+<div style="display:flex; gap:10px; justify-content:center; max-width:980px; margin:10px auto;">
+  <button onclick="exporterEleves()" style="background:#1e3a8a; color:white; border:none; padding:11px 18px; border-radius:12px; font-weight:700; cursor:pointer;">
+    ⬇️ Exporter les élèves
+  </button>
+  <button onclick="document.getElementById('input-import').click()" style="background:#16a34a; color:white; border:none; padding:11px 18px; border-radius:12px; font-weight:700; cursor:pointer;">
+    ⬆️ Importer les élèves
+  </button>
+  <input type="file" id="input-import" accept=".json" style="display:none;" onchange="importerEleves(event)">
+</div>
+
+    <!-- ✅ NOUVEAU : DÉTAIL LÉGER - S'OUVRE QUAND TU CLIQUES SUR UNE CARTE -->
+  <div id="detail-classe"></div>
+
+  <!-- Ancien tableau gardé caché pour ne rien casser -->
+  <table style="display:none;">
+    <tbody id="listeEleves"></tbody>
+  </table>
+ 
+
+  
+  <!-- AJOUTER UN ÉLÈVE -->
+  <div class="ajout">
+    <h3>➕ Ajouter un élève</h3>
+    <input type="text" id="nom" placeholder="Nom complet">
+    <input type="text" id="matricule" placeholder="Auto" readonly>
+    <select id="classeAjout">
+      <option value="Terminale A">Terminale A</option>
+      <option value="Terminale B">Terminale B</option>
+      <option value="1ère A">1ère A</option>
+      <option value="1ère B">1ère B</option>
+      <option value="2nde A">2nde A</option>
+      <option value="2nde B">2nde B</option>
+    </select>
+    <button class="vert" onclick="ajouterEleve()">Ajouter</button>
+  </div>
+
+  <!-- ===== AJOUTER PLUSIEURS ÉLÈVES D'UN COUP ===== -->
+<div style="background:#eef2ff; padding:15px; border-radius:10px; margin-top:15px;">
+  <h3>📋 Ajouter plusieurs élèves d'un coup</h3>
+  <p style="color:#666; margin-top:0;">Colle ta liste, 1 élève par ligne. Exemple :<br>
+  <b>Aminata Diallo, 2nde A</b><br>
+  <b>Moussa Fall, 2nde A</b></p>
+  
+  <textarea id="liste-eleves" rows="6" placeholder="Aminata Diallo, 2nde A&#10;Moussa Fall, 2nde A&#10;Fatou Ndiaye, 1ère" style="width:100%; padding:12px; font-size:16px; border-radius:8px;"></textarea>
+  <br><br>
+  <button onclick="ajouterPlusieursEleves()" style="background:#2563eb; color:white; border:none; padding:13px 25px; font-size:16px; border-radius:8px; cursor:pointer;">✅ AJOUTER TOUT LE MONDE</button>
+  <p id="msg-bulk" style="font-weight:bold;"></p>
+</div>
+
+<!-- ===== FENETRE INTERNE : CARTE / NOTES S'OUVRENT ICI ===== -->
+<div id="fenetre-interne">
+  <div class="boite-interne">
+    <div class="barre-interne">
+      <b id="titre-interne">...</b>
+      <button onclick="fermerFenetre()">✖ Fermer</button>
+    </div>
+    <iframe id="iframe-interne" src=""></iframe>
+  </div>
+</div>
+
+<script>
+  // Ouvrir une page DANS le terminal, pas en nouvel onglet
+  function ouvrirDansTerminal(url, titre){
+    document.getElementById("titre-interne").textContent = titre;
+    document.getElementById("iframe-interne").src = url;
+    document.getElementById("fenetre-interne").classList.add("ouverte");
+  }
+  function fermerFenetre(){
+    document.getElementById("fenetre-interne").classList.remove("ouverte");
+    document.getElementById("iframe-interne").src = "";
+    // On rafraîchit la liste au cas où tu as modifié notes / paiement
+    if(typeof afficherEleves === "function") afficherEleves();
+  }
+  // Si on clique sur le fond noir, on ferme
+  document.getElementById("fenetre-interne").addEventListener("click", function(e){
+    if(e.target.id === "fenetre-interne") fermerFenetre();
+  });
+</script>
+
+     <script src="tableau.js"></script>
+</body>
+</html>

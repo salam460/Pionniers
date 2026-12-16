@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fatou Salam Mbengue - Carte Élève</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="carte">
+    <div class="photo">👩🏾</div>
+    <!-- Les infos vont se remplir toutes seules avec JavaScript -->
+    <h1 id="nom-eleve"></h1>
+    <span class="classe" id="classe-eleve"></span>
+    <p id="infos-ecole"></p>
+
+     <div class="box">
+       <h3>📚 Notes</h3>
+       <div id="notes-eleve"></div>
+      <p><b id="moyenne-eleve"></b></p>
+     </div>
+
+     <div class="box">
+       <h3>💰 Scolarité</h3>
+       <p>Statut : <span class="paye" id="statut-paiement"></span></p>
+       <p id="reste-payer"></p>
+       <p class="signature">Carte Élève Connectée - DSDIGITAL</p>
+     </div>
+     <div class="box qr-box">
+      <h3>📱 Scanner la carte</h3>
+      <img id="qr-code" alt="QR Code de l'élève">
+      <p class="petit-texte">Scannez pour vérifier l'identité</p>
+    </div>
+      
+    </div>
+      <!-- On branche le fichier cerveau à la fin -->
+     <script src="script.js"></script>
+
+    
+</body>
+</html>

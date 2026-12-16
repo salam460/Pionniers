@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Notes & Paiement</title>
+<script src="eleves.js"></script>
+<style>
+body{font-family:Arial;text-align:center;padding:20px}
+.carte{background:#f0f8ff;padding:20px;border-radius:15px;max-width:400px;margin:auto}
+.payé{color:green;font-weight:bold}
+.reste{color:red;font-weight:bold}
+table{width:100%;margin-top:10px}
+td,th{border:1px solid #ccc;padding:8px}
+</style>
+</head>
+<body>
+<div class="carte" id="resultat">Chargement...</div>
+<script>
+const params = new URLSearchParams(window.location.search);
+const matricule = params.get("matricule");
+const eleve = ELEVES[matricule];
+
+if(!eleve){
+  document.getElementById("resultat").innerHTML = "Élève introuvable. Vérifie le QR.";
+} else {
+  let lignes = "";
+  for(let mat in eleve.notes){
+    let d1 = eleve.notes[mat][0];
+    let d2 = eleve.notes[mat][1];
+    let moy = (d1+d2)/2;
+    lignes += `<tr><td>${mat}</td><td>${d1}</td><td>${d2}</td><td><b>${moy}</b></td></tr>`;
+  }
+  document.getElementById("resultat").innerHTML = `
+    <h2>${eleve.nom}</h2>
+    <p>${eleve.classe} - Matricule: ${matricule}</p>
+    <h3>📚 Notes</h3>
+    <table><tr><th>Matière</th><th>D1</th><th>D2</th><th>Moy</th></tr>${lignes}</table>
+    <h3>💰 Paiement</h3>
+    <p>Total: ${eleve.paiement.total} FCFA</p>
+    <p class="payé">Payé: ${eleve.paiement.paye} FCFA</p>
+    <p class="reste">Reste à payer: ${eleve.paiement.reste} FCFA</p>
+  `;
+}
+</script>
+</body>
+</html>

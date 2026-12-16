@@ -1,0 +1,80 @@
+/* ===== FOND DE LA PAGE ===== */
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f0f0;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* ===== LA CARTE BLANCHE ===== */
+.carte {
+  background: white;
+  width: 350px;
+  border-radius: 15px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* ===== LA PHOTO RONDE ===== */
+.photo {
+  width: 120px;
+  height: 120px;
+  background: #ddd;
+  border-radius: 50%;
+  margin: 0 auto;
+  line-height: 120px;
+  font-size: 50px;
+}
+
+/* ===== LE NOM ===== */
+h1 {
+  font-size: 22px;
+  margin: 10px 0 5px;
+}
+
+/* ===== LE BADGE CLASSE ===== */
+.classe {
+  background: #2563eb;
+  color: white;
+  padding: 5px 15px;
+  border-radius: 20px;
+  display: inline-block;
+}
+
+/* ===== LES BOITES NOTES ET PAIEMENT ===== */
+.box {
+  background: #f8f8f8;
+  text-align: left;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+
+.paye {
+  color: green;
+  font-weight: bold;
+}
+
+.signature {
+  font-size: 12px;
+  color: grey;
+}
+/* ===== LE QR CODE ===== */
+.qr-box {
+  text-align: center;
+}
+
+.qr-box img {
+  width: 150px;
+  height: 150px;
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.petit-texte {
+  font-size: 12px;
+  color: grey;
+}

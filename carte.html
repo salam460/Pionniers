@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carte PVC - Les Pionniers de Rufisque</title>
+  <link rel="stylesheet" href="carte.css">
+</head>
+<body>
+
+  <p class="titre-page">Aperçu de la carte PVC - Taille réelle carte bancaire</p>
+
+  <!-- ============ DEVANT ============ -->
+  <div class="carte-pvc devant" id="carte-a-telecharger">
+
+    <!-- HAUT -->
+    <div class="haut-carte">
+      <div class="logo-entete">🎓</div>
+      <div class="titre-entete">
+        <span class="nom-ecole">LES PIONNIERS DE RUFISQUE</span>
+        <span class="sous-titre">Excellence • Discipline • Réussite</span>
+      </div>
+      <span class="annee">2025 - 2026</span>
+    </div>
+
+    <!-- MILIEU : PHOTO + INFOS + QR -->
+    <div class="milieu-carte">
+
+      <!-- PHOTO -->
+      <div class="zone-photo" onclick="document.getElementById('input-photo').click()" title="Clique pour choisir la photo">
+        <img id="photo-eleve" src="" alt="Photo" style="display:none;">
+        <div id="photo-defaut">👤</div>
+        <input type="file" id="input-photo" accept="image/*" style="display:none;" onchange="changerPhoto(event)">
+      </div>
+
+      <!-- INFOS -->
+      <div class="infos-pvc">
+        <h2 id="nom-carte">...</h2>
+        <p>Classe : <b id="classe-carte">...</b></p>
+        <p>Matricule : <b id="matricule-carte">...</b></p>
+      </div>
+
+      <!-- QR -->
+      <div class="qr-pvc">
+        <div id="qr-carte"></div>
+        <span>SCANNER</span>
+      </div>
+
+    </div>
+
+    <!-- BAS - CENTRÉ, PETIT -->
+    <div class="bas-carte">
+      <span>CARTE ÉLÈVE CONNECTÉE -</span>
+      <span>DSDIGITAL</span>
+    </div>
+
+  </div>
+
+  <!-- ============ DERRIÈRE ============ -->
+  <div class="carte-pvc derriere" id="carte-verso">
+    <div class="bande-noire"></div>
+    <p class="texte-dos">
+      En cas de perte, merci de ramener cette carte à :<br>
+      <b>Les Pionniers de Rufisque - Rufisque, Dakar</b><br>
+      Tel : 77 000 00 00
+    </p>
+    <p class="signature-dos">Carte Élève Connectée - DSDIGITAL</p>
+    <p class="petit-dos">Cette carte est personnelle et ne peut être prêtée.</p>
+  </div>
+
+  <!-- ============ BOUTONS ============ -->
+  <div style="text-align:center; margin-top:12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+    <button onclick="document.getElementById('input-photo').click()" class="bouton-photo">📷 Choisir / Changer la photo</button>
+    <button onclick="enregistrerCarte()" class="bouton-enregistrer">💾 Enregistrer</button>
+    <button onclick="telechargerCarte()" class="bouton-imprimer">⬇️ Télécharger la carte (PNG)</button>
+  </div>
+
+  <p style="text-align:center; color:#64748b; font-size:13px;">Photo taille identité • QR fabriqué en local, sans Internet, sans crédits</p>
+
+  <!-- LIBRAIRIES -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="carte.js"></script>
+
+</body>
+</html>
