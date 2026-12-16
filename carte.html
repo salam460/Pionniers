@@ -23,7 +23,7 @@
       <span class="annee">2025 - 2026</span>
     </div>
 
-    <!-- MILIEU : PHOTO + INFOS + QR -->
+    <!-- MILIEU : PHOTO + INFOS + QR - CARTE PROPRE, RIEN D'AUTRE -->
     <div class="milieu-carte">
 
       <!-- PHOTO -->
@@ -33,13 +33,11 @@
         <input type="file" id="input-photo" accept="image/*" style="display:none;" onchange="changerPhoto(event)">
       </div>
 
-      <!-- INFOS -->
+      <!-- INFOS - SEULEMENT NOM / CLASSE / MATRICULE -->
       <div class="infos-pvc">
         <h2 id="nom-carte">...</h2>
         <p>Classe : <b id="classe-carte">...</b></p>
         <p>Matricule : <b id="matricule-carte">...</b></p>
-        <!-- ICI : PAIEMENT pour gardien, NOTES + PAIEMENT pour parent -->
-        <div id="infos-carte" style="margin-top:8px; font-size:13px; line-height:1.4;"></div>
       </div>
 
       <!-- QR -->
@@ -70,17 +68,17 @@
     <p class="petit-dos">Cette carte est personnelle et ne peut être prêtée.</p>
   </div>
 
-  <!-- ============ BOUTONS ============ -->
+  <!-- ============ BOUTONS ADMIN ============ -->
   <div style="text-align:center; margin-top:12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
     <button onclick="document.getElementById('input-photo').click()" class="bouton-photo">📷 Choisir / Changer la photo</button>
     <button onclick="enregistrerCarte()" class="bouton-enregistrer">💾 Enregistrer</button>
     <button onclick="telechargerCarte()" class="bouton-imprimer">⬇️ Télécharger la carte (PNG)</button>
   </div>
 
-  <!-- BOUTONS POUR TESTER LES 2 VUES -->
+   <!-- BOUTONS POUR TESTER LES 2 VUES -->
   <div style="text-align:center; margin-top:10px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-    <button onclick="window.location.href='carte.html?matricule='+document.getElementById('matricule-carte').innerText+'&vue=gardien'" style="padding:8px 12px; border-radius:8px; border:1px solid #ccc; background:#fff;">👮‍♂️ Voir comme Gardien</button>
-    <button onclick="window.location.href='carte.html?matricule='+document.getElementById('matricule-carte').innerText+'&vue=parent'" style="padding:8px 12px; border-radius:8px; border:1px solid #ccc; background:#fff;">👨‍👩‍👧 Voir comme Parent</button>
+    <button onclick="window.location.href='gardien.html?matricule='+document.getElementById('matricule-carte').innerText" style="padding:8px 12px; border-radius:8px; border:1px solid #ccc; background:#fff;">👮‍♂️ Voir comme Gardien</button>
+    <button onclick="window.location.href='parent.html?matricule='+document.getElementById('matricule-carte').innerText" style="padding:8px 12px; border-radius:8px; border:1px solid #ccc; background:#fff;">👨‍👩‍👧 Voir comme Parent</button>
   </div>
 
   <p style="text-align:center; color:#64748b; font-size:13px;">Photo taille identité • QR fabriqué en local, sans Internet, sans crédits</p>

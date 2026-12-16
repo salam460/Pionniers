@@ -252,6 +252,30 @@ body {
   font-size: 15px;
 }
 
+/* --- BANDE GARDIEN / PARENT : VERTE ou ROUGE --- */
+#bande-statut {
+  display: none;
+  width: 540px;
+  max-width: 95vw;
+  text-align: center;
+  font-weight: 800;
+  font-size: 20px;
+  padding: 16px 10px;
+  border-radius: 12px;
+  margin: -5px 0 15px 0;
+  letter-spacing: 0.5px;
+}
+.bande-verte {
+  background: #16a34a !important;
+  color: white !important;
+  border: 2px solid #15803d;
+}
+.bande-rouge {
+  background: #dc2626 !important;
+  color: white !important;
+  border: 2px solid #991b1b;
+}
+
 /* --- TÉLÉPHONE --- */
 @media (max-width: 600px) {
   .carte-pvc { min-height: auto; }
@@ -262,4 +286,5 @@ body {
   .zone-photo { width: 90px; height: 112px; }
   .infos-pvc h2 { font-size: 18px; }
   .qr-pvc { margin-left: 6px; transform: translateX(4px); }
+  #bande-statut { font-size: 17px; padding: 14px 8px; }
 }

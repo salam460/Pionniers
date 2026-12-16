@@ -1,89 +1,46 @@
-/* ==================================================
-   CARTE.JS - Carte PVC Les Pionniers de Rufisque - CORRIGÉ
-   ================================================== */
-
+/* CARTE.JS PROPRE - Carte = Photo + Nom + Classe + Matricule + QR UNIQUEMENT */
 const LIEN_SITE = "https://salam460.github.io/Pionniers";
 
-// Données de secours si le téléphone n'a pas la mémoire
-const ELEVES_DEFAUT = [
-  {
-    nom: "Fatou Salam Mbengue",
+const ELEVES = {
+  "2026-031": {
+    nom: "CHEIKH GUEYE",
+    classe: "2nde A",
+    code: "2580",
+    photo: "photo-cheikh.jpg",
+    notes: { "Maths": [16, 14], "PC": [15, 18], "SVT": [13, 12], "Français": [11, 10] },
+    paiement: { total: 75000, paye: 50000, reste: 25000 }
+  },
+  "2025-021": {
+    nom: "FATOU SALAM MBENGUE",
     classe: "Terminale",
-    matricule: "2026-001",
-    paiement: "PAYÉ",
-    notes: { "Mathématiques": "14/20", "Français": "15/20", "Anglais": "12/20" }
+    code: "2025",
+    photo: "photo-fatou.jpg",
+    notes: { "Maths": [14, 14], "Français": [14, 14], "Anglais": [12, 12] },
+    paiement: { total: 75000, paye: 75000, reste: 0 }
   }
-];
+};
 
 let photoChoisie = null;
 
-/* --- RÉCUPÉRER L'ÉLÈVE --- */
 function getEleve() {
-  const elevesStockes = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
-  const eleves = elevesStockes.length > 0 ? elevesStockes : ELEVES_DEFAUT;
-
-  // 1. PRIORITÉ : matricule OU id dans l'adresse
   const params = new URLSearchParams(window.location.search);
   const matriculeURL = params.get("matricule") || params.get("id");
-  if (matriculeURL) {
-    const trouve = eleves.find(e => e.matricule === matriculeURL);
-    if (trouve) return trouve;
-    // Si on est sur téléphone et qu'on ne trouve pas, on prend le 1er par défaut
-    if (elevesStockes.length === 0) return ELEVES_DEFAUT[0];
+  if (matriculeURL && ELEVES[matriculeURL]) {
+    ELEVES[matriculeURL].matricule = matriculeURL;
+    return ELEVES[matriculeURL];
   }
-
-  // 2. SINON : nom envoyé par le tableau
-  const nomSelectionne = localStorage.getItem("eleveSelectionne");
-  if (nomSelectionne) {
-    const trouveNom = eleves.find(e => e.nom === nomSelectionne);
-    if (trouveNom) return trouveNom;
-  }
-
-  // 3. Si un matricule est dans le lien mais pas trouvé, on montre quand même le défaut
-  if (matriculeURL && elevesStockes.length === 0) return ELEVES_DEFAUT[0];
-
-  return null;
+  // Si pas de matricule dans l'URL, on ne devine PAS, on prend Cheikh par défaut
+  ELEVES["2026-031"].matricule = "2026-031";
+  return ELEVES["2026-031"];
 }
 
-/* --- AFFICHER L'ÉLÈVE SUR LA CARTE --- */
 function afficherEleve() {
   const eleve = getEleve();
-  const params = new URLSearchParams(window.location.search);
-  const vue = params.get("vue") || "parent"; // gardien ou parent
-
-  if (!eleve) {
-    document.getElementById("nom-carte").textContent = "Aucun élève";
-    document.getElementById("classe-carte").textContent = "...";
-    document.getElementById("matricule-carte").textContent = "...";
-    return;
-  }
-
+  if (!eleve) return;
   document.getElementById("nom-carte").textContent = eleve.nom;
   document.getElementById("classe-carte").textContent = eleve.classe;
   document.getElementById("matricule-carte").textContent = eleve.matricule;
 
-  // --- AFFICHAGE SELON QUI REGARDE ---
-  // Gardien : seulement PAIEMENT
-  // Parent : NOTES + PAIEMENT
-  const zoneInfos = document.getElementById("infos-carte");
-  if (zoneInfos) {
-    if (vue === "gardien") {
-      const statut = eleve.paiement || "NON PAYÉ";
-      zoneInfos.innerHTML = "<b>PAIEMENT : " + statut + "</b><br>" + (statut === "PAYÉ" ? "✅ Accès autorisé" : "❌ Accès refusé");
-    } else {
-      let html = "<b>PAIEMENT : " + (eleve.paiement || "NON PAYÉ") + "</b><br><br><b>NOTES :</b><br>";
-      if (eleve.notes) {
-        for (let matiere in eleve.notes) {
-          html += matiere + " : " + eleve.notes[matiere] + "<br>";
-        }
-      } else {
-        html += "Aucune note";
-      }
-      zoneInfos.innerHTML = html;
-    }
-  }
-
-  // Photo
   const photoSauvee = eleve.photo || localStorage.getItem("photo_" + eleve.matricule);
   if (photoSauvee) {
     const img = document.getElementById("photo-eleve");
@@ -92,21 +49,14 @@ function afficherEleve() {
     document.getElementById("photo-defaut").style.display = "none";
   }
 
-  // QR : VRAI LIEN vers la vue gardien
-  const lienQR = LIEN_SITE + "/carte.html?matricule=" + eleve.matricule + "&vue=gardien";
+  const lienQR = LIEN_SITE + "/gardien.html?matricule=" + eleve.matricule;
   const qrDiv = document.getElementById("qr-carte");
   if (qrDiv) {
     qrDiv.innerHTML = "";
-    new QRCode(qrDiv, {
-      text: lienQR,
-      width: 110,
-      height: 110,
-      correctLevel: QRCode.CorrectLevel.M
-    });
+    new QRCode(qrDiv, { text: lienQR, width: 110, height: 110, correctLevel: QRCode.CorrectLevel.M });
   }
 }
 
-/* --- CHANGER LA PHOTO --- */
 function changerPhoto(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -122,28 +72,19 @@ function changerPhoto(event) {
   event.target.value = "";
 }
 
-/* --- ENREGISTRER LA PHOTO --- */
 function enregistrerCarte() {
   const eleve = getEleve();
-  if (!eleve) { alert("❌ Élève introuvable"); return; }
   let photoAEnregistrer = photoChoisie;
   if (!photoAEnregistrer) {
     const img = document.getElementById("photo-eleve");
     if (img && img.src && img.style.display !== "none") photoAEnregistrer = img.src;
   }
   if (!photoAEnregistrer) { alert("⚠️ Choisis d'abord une photo !"); return; }
-  const eleves = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
-  const index = eleves.findIndex(e => e.matricule === eleve.matricule);
-  if (index !== -1) {
-    eleves[index].photo = photoAEnregistrer;
-    localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
-  }
   localStorage.setItem("photo_" + eleve.matricule, photoAEnregistrer);
   alert("✅ Photo enregistrée pour " + eleve.nom + " !");
   photoChoisie = null;
 }
 
-/* --- TÉLÉCHARGER LA CARTE --- */
 async function telechargerCarte() {
   const matricule = document.getElementById("matricule-carte").innerText || "eleve";
   const recto = document.getElementById("carte-a-telecharger");
@@ -154,7 +95,6 @@ async function telechargerCarte() {
   lien1.click();
   await new Promise(r => setTimeout(r, 500));
   const verso = document.getElementById("carte-verso");
-  if (!verso) { alert("Verso introuvable"); return; }
   const canvasVerso = await html2canvas(verso, { scale: 2, useCORS: true });
   const lien2 = document.createElement("a");
   lien2.download = matricule + "-verso.png";
@@ -163,5 +103,4 @@ async function telechargerCarte() {
   alert("Carte téléchargée : Recto + Verso ✅");
 }
 
-/* --- LANCEMENT --- */
 afficherEleve();

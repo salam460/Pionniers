@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gardien - Les Pionniers</title>
 <style>
 body{font-family:Arial;text-align:center;padding:15px;background:#0f172a;color:white}
@@ -10,8 +11,8 @@ body{font-family:Arial;text-align:center;padding:15px;background:#0f172a;color:w
 .bloque{background:#dc2626;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
 input{padding:12px;font-size:18px;width:80%;margin:5px;border-radius:10px;border:1px solid #ccc;text-align:center}
 button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:none;border-radius:10px;margin-top:10px}
-.photo{width:120px;height:120px;border-radius:50%;background:#e2e8f0;margin:auto;font-size:60px;line-height:120px}
-.debug{font-size:12px;color:#64748b;background:#f1f5f9;padding:8px;border-radius:8px;margin-top:10px;text-align:left}
+.photo{width:120px;height:120px;border-radius:50%;background:#e2e8f0;margin:auto;font-size:60px;line-height:120px;overflow:hidden;object-fit:cover}
+.photo img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -26,6 +27,18 @@ button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:no
 </div>
 
 <script>
+// ===== TON VRAI TABLEAU - Même que dans carte.js =====
+const ELEVES = {
+  "2026-031": {
+    nom: "KARIM SALAM",
+    classe: "2nde A",
+    code: "2580",
+    photo: "photo-karim.jpg",
+    notes: { "Maths": [16, 14], "PC": [15, 18], "SVT": [13, 12], "Français": [11, 10] },
+    paiement: { total: 75000, paye: 50000, reste: 25000 }
+  }
+};
+
 function verifier(){
   const matricule = document.getElementById("matriculeInput").value.trim();
   if(matricule) window.location.href = "gardien.html?matricule=" + matricule;
@@ -36,64 +49,53 @@ const matricule = params.get("matricule");
 
 if(matricule){
   document.getElementById("matriculeInput").value = matricule;
-  const eleves = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
-  const eleve = eleves.find(e => e.matricule === matricule);
+
+  // 1. On cherche d'abord dans ELEVES (marche sur téléphone)
+  // 2. Sinon dans localStorage (si tu as déjà enregistré)
+  let eleve = ELEVES[matricule] || null;
+  if(!eleve){
+    try{
+      const stockes = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
+      const trouve = Array.isArray(stockes) ? stockes.find(e => e.matricule === matricule) : null;
+      if(trouve) eleve = trouve;
+    }catch(e){}
+  }
 
   if(!eleve){
     document.getElementById("resultat").innerHTML = "<h3>Élève introuvable</h3><p>Matricule : "+matricule+"</p><button onclick='location.href=\"gardien.html\"'>Retour</button>";
   } else {
-    const moisActuel = new Date().toLocaleString('fr-FR', {month:'long'});
-    const mois = moisActuel.charAt(0).toUpperCase() + moisActuel.slice(1);
-    const moisLower = mois.toLowerCase();
-
-    // UNE SEULE FOIS, pas deux fois
-    const paiements = eleve.paiements || eleve.paiement || eleve.payeParMois || eleve.paye || {};
+    // ===== PAIEMENT : RESTE = 0 ? AUTORISÉ : BLOQUÉ =====
     let estPaye = false;
-    let detail = "";
+    let reste = 0;
+    let detailPaiement = "";
 
-    // Cas spécial de ton projet : paiements = "PAYE" (un mot)
-    if (typeof paiements === "string") {
-  detail = "Paiement enregistré comme mot : " + paiements;
-  const txt = paiements.toLowerCase();
-  // Attention : "NON PAYE" contient "paye", mais ce n'est PAS payé
-  if (txt.includes("non") && txt.includes("paye")) {
-    estPaye = false;
-  } else if (txt.includes("paye") || txt.includes("payé")) {
-    estPaye = true;
-  }
-}
-
-    // Cas objet : { "Décembre": true }
-    if (paiements && typeof paiements === "object" && !Array.isArray(paiements)) {
-      for (let cle of Object.keys(paiements)) {
-        if (cle.toLowerCase() === moisLower) {
-          const v = paiements[cle];
-          detail = "Trouvé : " + cle + " = " + JSON.stringify(v);
-          if (v === true || v === "payé" || v === "paye" || v === "oui" || v === 1) estPaye = true;
-          if (v && typeof v === "object" && (v.paye === true || v.statut === "payé" || v.statut === "paye")) estPaye = true;
-        }
-      }
+    if(eleve.paiement && typeof eleve.paiement === "object"){
+      reste = eleve.paiement.reste || 0;
+      estPaye = reste === 0;
+      detailPaiement = "Total " + eleve.paiement.total + " F - Payé " + eleve.paiement.paye + " F - Reste " + reste + " F";
+    } else if(typeof eleve.paiement === "string"){
+      const txt = eleve.paiement.toLowerCase();
+      estPaye = txt.includes("payé") && !txt.includes("non");
+      detailPaiement = eleve.paiement;
     }
 
-    // Cas tableau
-    if (Array.isArray(paiements)) {
-      const trouve = paiements.find(p => (p.mois || "").toLowerCase() === moisLower);
-      if (trouve) { detail = "Trouvé tableau : " + JSON.stringify(trouve); if (trouve.paye === true || trouve.statut === "payé") estPaye = true; }
-    }
+    const statut = estPaye
+      ? '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>'
+      : '<div class="bloque">❌ BLOQUÉ<br><small>Reste ' + reste + ' F</small></div>';
+    const paiementTxt = estPaye ? "Payé ✅" : "Non Payé ❌ - Reste " + reste + " F";
 
-    const statut = estPaye 
-      ? '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>' 
-      : '<div class="bloque">❌ BLOQUÉ<br><small>Paiement non à jour</small></div>';
-    const paiementTxt = estPaye ? "Payé ✅" : "Non Payé ❌";
+    // Photo
+    const photoHtml = eleve.photo
+      ? '<div class="photo"><img src="' + eleve.photo + '" onerror="this.style.display=\'none\'"></div>'
+      : '<div class="photo">👤</div>';
 
     document.getElementById("resultat").innerHTML = `
-      <div class="photo">👤</div>
+      ${photoHtml}
       <h2>${eleve.nom}</h2>
       <p><b>${eleve.classe}</b> - ${eleve.matricule}</p>
-      <p>Mois vérifié : <b>${mois}</b></p>
+      <p>${detailPaiement}</p>
       <p>Paiement : <b>${paiementTxt}</b></p>
       ${statut}
-     
       <br><button onclick='location.href="gardien.html"'>Scanner suivant ➡️</button>
     `;
   }
