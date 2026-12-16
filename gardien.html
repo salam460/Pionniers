@@ -112,7 +112,21 @@ function verifierCode(){
   }
   let lignes = "";
   const notes = eleve.notes || {};
-  for(let m in notes){ lignes += `<tr><td>${m}</td><td>${Array.isArray(notes[m]) ? notes[m].join(" - ") : notes[m]}</td></tr>`; }
+  for(let m in notes){
+    let val = notes[m];
+    let texte = "";
+    if(Array.isArray(val)){
+      // Ancien format : [16,14]
+      texte = val.join(" - ");
+    } else if(val && typeof val === "object"){
+      // Nouveau format note.js : { d1:16, d2:16, d3:16, d4:16 }
+      texte = Object.values(val).filter(v => v !== "" && v != null).join(" - ");
+    } else {
+      texte = val;
+    }
+    if(texte === "") texte = "-";
+    lignes += `<tr><td>${m}</td><td>${texte}</td></tr>`;
+  }
   if(!lignes) lignes = "<tr><td colspan='2'>Pas encore de notes</td></tr>";
   document.getElementById("zone-notes").innerHTML = `
     <h3>📚 Notes de ${eleve.nom}</h3>
@@ -121,7 +135,6 @@ function verifierCode(){
   document.getElementById("msg-code").textContent = "✅ Code correct";
   document.getElementById("msg-code").style.color = "#16a34a";
 }
-demarrer();
 </script>
 </body>
 </html>
