@@ -2,45 +2,105 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Notes & Paiement</title>
-<script src="eleves.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent - Les Pionniers</title>
 <style>
-body{font-family:Arial;text-align:center;padding:20px}
-.carte{background:#f0f8ff;padding:20px;border-radius:15px;max-width:400px;margin:auto}
-.payé{color:green;font-weight:bold}
-.reste{color:red;font-weight:bold}
-table{width:100%;margin-top:10px}
-td,th{border:1px solid #ccc;padding:8px}
+body{font-family:Arial;text-align:center;padding:15px;background:#f1f5f9}
+.carte{background:white;padding:20px;border-radius:20px;max-width:420px;margin:auto;box-shadow:0 10px 25px rgba(0,0,0,.1)}
+input{padding:12px;font-size:18px;width:80%;margin:5px;border-radius:10px;border:1px solid #ccc;text-align:center}
+button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:none;border-radius:10px;margin-top:10px;cursor:pointer}
+.photo{width:110px;height:110px;border-radius:50%;background:#e2e8f0;margin:auto;font-size:50px;line-height:110px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border:1px solid #e2e8f0;padding:8px;text-align:left}
+th{background:#1e3a8a;color:white}
 </style>
 </head>
 <body>
-<div class="carte" id="resultat">Chargement...</div>
-<script>
-const params = new URLSearchParams(window.location.search);
-const matricule = params.get("matricule");
-const eleve = ELEVES[matricule];
+<h2>🎓 LES PIONNIERS - ESPACE PARENT</h2>
+<div class="carte" id="resultat">
+  <p>Chargement...</p>
+</div>
 
-if(!eleve){
-  document.getElementById("resultat").innerHTML = "Élève introuvable. Vérifie le QR.";
-} else {
-  let lignes = "";
-  for(let mat in eleve.notes){
-    let d1 = eleve.notes[mat][0];
-    let d2 = eleve.notes[mat][1];
-    let moy = (d1+d2)/2;
-    lignes += `<tr><td>${mat}</td><td>${d1}</td><td>${d2}</td><td><b>${moy}</b></td></tr>`;
+<script>
+const ELEVES_SECOURS = {
+  "2026-031": { nom: "KARIM SALAM", classe: "2nde A", code: "2580", photo: "photo-karim.jpg", notes: { "Maths": [16,14], "PC": [15,18] }, paiement: { total: 75000, paye: 50000, reste: 25000 } }
+};
+
+async function chargerEleves(){
+  try{
+    const res = await fetch("eleves.json?v=" + Date.now());
+    if(!res.ok) throw new Error("pas de fichier");
+    const liste = await res.json();
+    const obj = {};
+    liste.forEach(e => obj[String(e.matricule)] = e);
+    return obj;
+  }catch(e){ return ELEVES_SECOURS; }
+}
+
+async function demarrer(){
+  const params = new URLSearchParams(window.location.search);
+  const matricule = params.get("matricule");
+  const ELEVES = await chargerEleves();
+  const eleve = ELEVES[String(matricule)];
+
+  if(!eleve){
+    document.getElementById("resultat").innerHTML = "<h3>Élève introuvable</h3><p>" + matricule + "</p>";
+    return;
   }
+
+  // ÉTAPE 1 : on montre nom + photo, mais PAS les notes
+  document.getElementById("resultat").innerHTML = `
+    <div class="photo">${eleve.photo ? '<img src="'+eleve.photo+'" onerror="this.style.display=\'none\'">' : '👤'}</div>
+    <h2>${eleve.nom}</h2>
+    <p><b>${eleve.classe}</b> - ${eleve.matricule}</p>
+    <p style="color:#64748b">Entrez le code parent pour voir les notes</p>
+    <input id="codeInput" inputmode="numeric" placeholder="Code à 4 chiffres" maxlength="4">
+    <br><button onclick="verifierCode()">VOIR LES NOTES</button>
+    <p id="msg-code" style="color:#dc2626;font-weight:bold"></p>
+    <div style="margin-top:15px">
+      <button onclick="allerGardien()" style="background:#0f172a">🛡️ Mode Gardien</button>
+    </div>
+  `;
+  window._eleve = eleve;
+  window._matricule = matricule;
+}
+
+function verifierCode(){
+  const codeTape = document.getElementById("codeInput").value.trim();
+  const eleve = window._eleve;
+  if(codeTape !== String(eleve.code)){
+    document.getElementById("msg-code").textContent = "❌ Code incorrect";
+    return;
+  }
+  // ÉTAPE 2 : code bon -> on affiche notes + paiement
+  let lignesNotes = "";
+  const notes = eleve.notes || {};
+  for(let matiere in notes){
+    lignesNotes += `<tr><td>${matiere}</td><td>${Array.isArray(notes[matiere]) ? notes[matiere].join(" - ") : notes[matiere]}</td></tr>`;
+  }
+  if(!lignesNotes) lignesNotes = "<tr><td colspan='2'>Pas encore de notes</td></tr>";
+
+  let paiementTxt = "Non renseigné";
+  if(eleve.paiement) paiementTxt = `Total ${eleve.paiement.total} F - Payé ${eleve.paiement.paye} F - Reste ${eleve.paiement.reste} F`;
+  else if(eleve.paye === true) paiementTxt = "Payé ✅";
+  else if(eleve.paye === false) paiementTxt = "Non payé ❌";
+
   document.getElementById("resultat").innerHTML = `
     <h2>${eleve.nom}</h2>
-    <p>${eleve.classe} - Matricule: ${matricule}</p>
+    <p><b>${eleve.classe}</b> - ${eleve.matricule}</p>
     <h3>📚 Notes</h3>
-    <table><tr><th>Matière</th><th>D1</th><th>D2</th><th>Moy</th></tr>${lignes}</table>
+    <table><tr><th>Matière</th><th>Notes</th></tr>${lignesNotes}</table>
     <h3>💰 Paiement</h3>
-    <p>Total: ${eleve.paiement.total} FCFA</p>
-    <p class="payé">Payé: ${eleve.paiement.paye} FCFA</p>
-    <p class="reste">Reste à payer: ${eleve.paiement.reste} FCFA</p>
+    <p>${paiementTxt}</p>
+    <button onclick="location.reload()">🔒 Verrouiller</button>
   `;
 }
+
+function allerGardien(){
+  window.location.href = "gardien.html?matricule=" + window._matricule;
+}
+demarrer();
 </script>
 </body>
 </html>

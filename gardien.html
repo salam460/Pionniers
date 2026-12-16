@@ -9,9 +9,10 @@ body{font-family:Arial;text-align:center;padding:15px;background:#0f172a;color:w
 .carte{background:white;color:black;padding:20px;border-radius:20px;max-width:400px;margin:auto}
 .autorise{background:#16a34a;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
 .bloque{background:#dc2626;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
+.orange{background:#f59e0b;color:white;padding:20px;border-radius:15px;font-size:26px;font-weight:bold;margin-top:15px}
 input{padding:12px;font-size:18px;width:80%;margin:5px;border-radius:10px;border:1px solid #ccc;text-align:center}
 button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:none;border-radius:10px;margin-top:10px}
-.photo{width:120px;height:120px;border-radius:50%;background:#e2e8f0;margin:auto;font-size:60px;line-height:120px;overflow:hidden;object-fit:cover}
+.photo{width:120px;height:120px;border-radius:50%;background:#e2e8f0;margin:auto;font-size:60px;line-height:120px;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
@@ -27,79 +28,88 @@ button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:no
 </div>
 
 <script>
-// ===== TON VRAI TABLEAU - Même que dans carte.js =====
-const ELEVES = {
-  "2026-031": {
-    nom: "KARIM SALAM",
-    classe: "2nde A",
-    code: "2580",
-    photo: "photo-karim.jpg",
-    notes: { "Maths": [16, 14], "PC": [15, 18], "SVT": [13, 12], "Français": [11, 10] },
-    paiement: { total: 75000, paye: 50000, reste: 25000 }
-  }
+// SECOURS si eleves.json n'est pas encore là - juste Karim
+const ELEVES_SECOURS = {
+  "2026-031": { nom: "KARIM SALAM", classe: "2nde A", photo: "photo-karim.jpg", paiement: { total: 75000, paye: 50000, reste: 25000 } }
 };
 
 function verifier(){
-  const matricule = document.getElementById("matriculeInput").value.trim();
-  if(matricule) window.location.href = "gardien.html?matricule=" + matricule;
+  const m = document.getElementById("matriculeInput").value.trim();
+  if(m) window.location.href = "gardien.html?matricule=" + m;
 }
 
-const params = new URLSearchParams(window.location.search);
-const matricule = params.get("matricule");
-
-if(matricule){
-  document.getElementById("matriculeInput").value = matricule;
-
-  // 1. On cherche d'abord dans ELEVES (marche sur téléphone)
-  // 2. Sinon dans localStorage (si tu as déjà enregistré)
-  let eleve = ELEVES[matricule] || null;
-  if(!eleve){
-    try{
-      const stockes = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
-      const trouve = Array.isArray(stockes) ? stockes.find(e => e.matricule === matricule) : null;
-      if(trouve) eleve = trouve;
-    }catch(e){}
+async function chargerEleves(){
+  try{
+    const res = await fetch("eleves.json?v=" + Date.now());
+    if(!res.ok) throw new Error("pas de fichier");
+    const liste = await res.json();
+    const obj = {};
+    liste.forEach(e => { obj[String(e.matricule)] = e; });
+    return obj;
+  }catch(e){
+    return ELEVES_SECOURS;
   }
+}
+
+async function demarrer(){
+  const params = new URLSearchParams(window.location.search);
+  const matricule = params.get("matricule");
+  if(!matricule) return;
+
+  document.getElementById("matriculeInput").value = matricule;
+  const ELEVES = await chargerEleves();
+  let eleve = ELEVES[String(matricule)] || null;
 
   if(!eleve){
     document.getElementById("resultat").innerHTML = "<h3>Élève introuvable</h3><p>Matricule : "+matricule+"</p><button onclick='location.href=\"gardien.html\"'>Retour</button>";
-  } else {
-    // ===== PAIEMENT : RESTE = 0 ? AUTORISÉ : BLOQUÉ =====
-    let estPaye = false;
-    let reste = 0;
-    let detailPaiement = "";
-
-    if(eleve.paiement && typeof eleve.paiement === "object"){
-      reste = eleve.paiement.reste || 0;
-      estPaye = reste === 0;
-      detailPaiement = "Total " + eleve.paiement.total + " F - Payé " + eleve.paiement.paye + " F - Reste " + reste + " F";
-    } else if(typeof eleve.paiement === "string"){
-      const txt = eleve.paiement.toLowerCase();
-      estPaye = txt.includes("payé") && !txt.includes("non");
-      detailPaiement = eleve.paiement;
-    }
-
-    const statut = estPaye
-      ? '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>'
-      : '<div class="bloque">❌ BLOQUÉ<br><small>Reste ' + reste + ' F</small></div>';
-    const paiementTxt = estPaye ? "Payé ✅" : "Non Payé ❌ - Reste " + reste + " F";
-
-    // Photo
-    const photoHtml = eleve.photo
-      ? '<div class="photo"><img src="' + eleve.photo + '" onerror="this.style.display=\'none\'"></div>'
-      : '<div class="photo">👤</div>';
-
-    document.getElementById("resultat").innerHTML = `
-      ${photoHtml}
-      <h2>${eleve.nom}</h2>
-      <p><b>${eleve.classe}</b> - ${eleve.matricule}</p>
-      <p>${detailPaiement}</p>
-      <p>Paiement : <b>${paiementTxt}</b></p>
-      ${statut}
-      <br><button onclick='location.href="gardien.html"'>Scanner suivant ➡️</button>
-    `;
+    return;
   }
+
+  // ===== PAIEMENT : on comprend les 2 formats =====
+  // Format 1 tableau : paye: true/false
+  // Format 2 gardien : paiement: {total, paye, reste}
+  let statutHtml = "", paiementTxt = "", detailPaiement = "";
+
+  if(eleve.paiement && typeof eleve.paiement === "object"){
+    const reste = eleve.paiement.reste || 0;
+    if(reste === 0){
+      statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>';
+      paiementTxt = "Payé ✅";
+    } else {
+      statutHtml = '<div class="bloque">❌ BLOQUÉ<br><small>Reste ' + reste + ' F</small></div>';
+      paiementTxt = "Non Payé ❌ - Reste " + reste + " F";
+    }
+    detailPaiement = "Total " + (eleve.paiement.total||"-") + " F - Payé " + (eleve.paiement.paye||0) + " F - Reste " + reste + " F";
+  } else if(eleve.paye === true || eleve.paye === "payé" || eleve.paye === "Payé"){
+    statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>';
+    paiementTxt = "Payé ✅";
+    detailPaiement = "Payé";
+  } else if(eleve.paye === false){
+    statutHtml = '<div class="bloque">❌ BLOQUÉ<br><small>Non payé</small></div>';
+    paiementTxt = "Non Payé ❌";
+    detailPaiement = "Non payé";
+  } else {
+    // Si on ne sait pas, on ne bloque PAS à tort
+    statutHtml = '<div class="orange">⚠️ PAIEMENT NON RENSEIGNÉ<br><small>Demander au directeur</small></div>';
+    paiementTxt = "Non renseigné";
+    detailPaiement = "Pas d'info paiement pour cet élève";
+  }
+
+  const photoHtml = eleve.photo
+    ? '<div class="photo"><img src="' + eleve.photo + '" onerror="this.style.display=\'none\'"></div>'
+    : '<div class="photo">👤</div>';
+
+  document.getElementById("resultat").innerHTML = `
+    ${photoHtml}
+    <h2>${eleve.nom}</h2>
+    <p><b>${eleve.classe}</b> - ${eleve.matricule}</p>
+    <p>${detailPaiement}</p>
+    <p>Paiement : <b>${paiementTxt}</b></p>
+    ${statutHtml}
+    <br><button onclick='location.href="gardien.html"'>Scanner suivant ➡️</button>
+  `;
 }
+demarrer();
 </script>
 </body>
 </html>

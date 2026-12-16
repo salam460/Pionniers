@@ -1,6 +1,10 @@
 // ==========================================
-// TABLEAU.JS - Les Pionniers - PROPRE + CORRIGÉ
+// TABLEAU.JS - Les Pionniers - PROPRE + FINAL
 // ==========================================
+
+// F5 = toujours en haut, jamais en bas - DOIT ETRE EN HAUT
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.addEventListener('load', () => window.scrollTo(0, 0));
 
 let elevesSauvegardes = localStorage.getItem("eleves_pionniers");
 let eleves;
@@ -8,12 +12,15 @@ if (elevesSauvegardes) {
   eleves = JSON.parse(elevesSauvegardes);
 } else {
   eleves = [
-    { matricule: "2026-001", nom: "Awa Diallo", classe: "Terminale A" },
-    { matricule: "2026-002", nom: "Moussa Fall", classe: "Terminale A" },
-    { matricule: "2026-003", nom: "Fatou Ndiaye", classe: "1ère A" },
-    { matricule: "2026-004", nom: "Ibrahima Sow", classe: "2nde B" },
+    { matricule: "2026-001", nom: "Awa Diallo", classe: "Terminale A", code: "1111" },
+    { matricule: "2026-002", nom: "Moussa Fall", classe: "Terminale A", code: "2222" },
+    { matricule: "2026-003", nom: "Fatou Ndiaye", classe: "1ère A", code: "3333" },
+    { matricule: "2026-004", nom: "Ibrahima Sow", classe: "2nde B", code: "4444" },
   ];
 }
+
+// Si un ancien élève n'a pas de code, on lui en donne un
+eleves.forEach(e => { if(!e.code) e.code = genererCode(); });
 
 let classeOuverte = null;
 
@@ -40,13 +47,11 @@ function classeToCss(classe) {
   return "";
 }
 
-// --- DÉFILEMENT AUTO - SANS MOLETTE ---
 function defilerVersTableau() {
   let cible = document.getElementById("detail-classe");
   if (cible) cible.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// ---------- CARTES ----------
 function afficherCartesClasses() {
   let conteneur = document.getElementById("cartes-classes");
   if (!conteneur) return;
@@ -84,14 +89,11 @@ function cliquerCarte(classe) {
     document.getElementById("filtreClasse").value = classe;
   }
   afficherEleves();
-  // Si on OUVRE une classe, on descend tout seul
   if (classeOuverte) defilerVersTableau();
 }
 
-// ---------- AFFICHER ----------
 function afficherEleves() {
   afficherCartesClasses();
-
   let rechercheInput = document.getElementById("recherche");
   let recherche = rechercheInput ? rechercheInput.value.toLowerCase().trim() : "";
   let filtre = document.getElementById("filtreClasse").value;
@@ -99,8 +101,6 @@ function afficherEleves() {
   let tbody = document.getElementById("listeEleves");
   if (tbody) tbody.innerHTML = "";
 
-  // 1. CORRECTION RECHERCHE : si on tape quelque chose, on cherche PARTOUT
-  // même si aucune classe n'est ouverte
   if (recherche !== "") {
     let liste = eleves.filter(e =>
       e.nom.toLowerCase().includes(recherche) || e.matricule.toLowerCase().includes(recherche)
@@ -109,7 +109,6 @@ function afficherEleves() {
     return;
   }
 
-  // 2. Si aucune carte ouverte et filtre = Toutes -> juste les cartes
   if (!classeOuverte && filtre === "Toutes") {
     if (detail) detail.innerHTML = `<p style="text-align:center; color:#64748b; margin:10px 0;">👆 Clique sur une carte pour voir ses élèves</p>`;
     let total = document.getElementById("total");
@@ -117,13 +116,11 @@ function afficherEleves() {
     return;
   }
 
-  // 3. Quelle classe on affiche ?
   let classeAffichee = classeOuverte || (filtre !== "Toutes" ? filtre : null);
   if (!classeAffichee) {
     if (detail) detail.innerHTML = "";
     return;
   }
-
   let listeClasse = eleves.filter(e => e.classe === classeAffichee);
   afficherResultats(listeClasse, "📋 " + classeAffichee + " (" + listeClasse.length + ")", detail);
 }
@@ -133,7 +130,7 @@ function afficherResultats(liste, titre, detail) {
     let i = eleves.indexOf(ele);
     let boutons = "";
     if (ele.classe === "Diplômé") {
-      boutons = `<button onclick="voirCarte(${i})">💳 Carte</button>`;
+      boutons = `<button onclick="voirCarte(${i})">💳 Carte</button> <button onclick="voirCode(${i})">🔑 Code</button>`;
     } else {
       boutons = `
         <button onclick="passerClasseSuperieure(${i})">⬆ Passer</button>
@@ -141,6 +138,7 @@ function afficherResultats(liste, titre, detail) {
         <button onclick="supprimerEleve(${i})">Supprimer</button>
         <button onclick="voirCarte(${i})">💳 Carte</button>
         <button onclick="voirNotes(${i})">📚 Notes</button>
+        <button onclick="voirCode(${i})">🔑 Code</button>
       `;
     }
     return `
@@ -166,17 +164,8 @@ function afficherResultats(liste, titre, detail) {
       </div>
     `;
   }
-
   let total = document.getElementById("total");
   if (total) total.textContent = "Total : " + eleves.length + " élèves";
-}
-
-function corrigerClasseCachee(index) {
-  let eleve = eleves[index];
-  eleve.classe = normaliserClasse(eleve.classe);
-  sauvegarderEleves();
-  afficherEleves();
-  alert("✅ Corrigé ! " + eleve.nom + " est maintenant en " + eleve.classe);
 }
 
 function genererMatricule() {
@@ -188,11 +177,19 @@ function genererMatricule() {
   return "2026-" + String(max + 1).padStart(3, "0");
 }
 
+// UNE SEULE FOIS, pas 2 fois
+function genererCode(){
+  let code;
+  do { code = String(Math.floor(1000 + Math.random() * 9000)); }
+  while (eleves.some(e => String(e.code) === code));
+  return code;
+}
+
 function ajouterEleve() {
   let nom = document.getElementById("nom").value.trim();
   let classe = normaliserClasse(document.getElementById("classeAjout").value);
   if (nom === "") { alert("Remplis le nom !"); return; }
-  eleves.push({ matricule: genererMatricule(), nom: nom, classe: classe });
+  eleves.push({ matricule: genererMatricule(), nom: nom, classe: classe, code: genererCode() });
   sauvegarderEleves();
   document.getElementById("filtreClasse").value = "Toutes";
   document.getElementById("recherche").value = "";
@@ -223,7 +220,7 @@ function ajouterPlusieursEleves() {
     let classe = normaliserClasse(parties[1] || "Terminale A");
     if (!nom) continue;
     maxNum++;
-    eleves.push({ matricule: "2026-" + String(maxNum).padStart(3, '0'), nom: nom, classe: classe, moyenne: 0, paye: false, notes: {} });
+    eleves.push({ matricule: "2026-" + String(maxNum).padStart(3, '0'), nom: nom, classe: classe, code: genererCode(), moyenne: 0, paye: false, notes: {} });
     ajoutes++;
   }
   sauvegarderEleves();
@@ -294,18 +291,28 @@ function retournerEleve(index) {
   afficherEleves();
 }
 
+// BOUTON CODE PARENT
+function voirCode(index){
+  let eleve = eleves[index];
+  if(!eleve.code){ eleve.code = genererCode(); sauvegarderEleves(); }
+  let texte = "🎓 Les Pionniers\nÉlève : " + eleve.nom + "\nClasse : " + eleve.classe + "\nMatricule : " + eleve.matricule + "\nCode parent : " + eleve.code + "\nNe donnez ce code qu'au parent.";
+  if(confirm(texte + "\n\nTu veux copier ce message pour WhatsApp ?")){
+    navigator.clipboard.writeText(texte).then(()=> alert("✅ Copié ! Colle-le sur WhatsApp au parent."));
+  } else {
+    alert("Code de " + eleve.nom + " : " + eleve.code);
+  }
+}
+
 function voirCarte(index) {
   let eleve = eleves[index];
   ouvrirDansTerminal("carte.html?matricule=" + eleve.matricule, "💳 Carte - " + eleve.nom);
 }
-
 
 function voirNotes(index) {
   let eleve = eleves[index];
   ouvrirDansTerminal("note.html?matricule=" + eleve.matricule, "📚 Notes - " + eleve.nom);
 }
 
-// --- RECHERCHE + FILTRE : DÉFILEMENT AUTO ---
 document.getElementById("recherche").addEventListener("input", function() {
   afficherEleves();
   if (this.value.trim() !== "") defilerVersTableau();
@@ -319,38 +326,29 @@ document.getElementById("filtreClasse").addEventListener("change", function() {
 
 afficherEleves();
 document.getElementById("matricule").value = genererMatricule();
-// ==========================================
-// EXPORTER / IMPORTER - POUR LE DIRECTEUR
-// ==========================================
 
 function exporterEleves() {
-  if (eleves.length === 0) {
-    alert("⚠️ Aucun élève à exporter !");
-    return;
-  }
+  if (eleves.length === 0) { alert("⚠️ Aucun élève à exporter !"); return; }
   let contenu = JSON.stringify(eleves, null, 2);
   let blob = new Blob([contenu], { type: "application/json" });
   let lien = document.createElement("a");
   lien.href = URL.createObjectURL(blob);
-  lien.download = "eleves-pionniers.json";
+  lien.download = "eleves.json";
   lien.click();
-  alert("✅ Fichier téléchargé : eleves-pionniers.json\nEnvoie-le au directeur par WhatsApp ou clé USB.");
+  alert("✅ Fichier téléchargé : eleves.json\nMets-le dans le dossier Pionniers et fais git push.");
 }
 
 function importerEleves(event) {
   let file = event.target.files[0];
   if (!file) return;
-
   let reader = new FileReader();
   reader.onload = function(e) {
     try {
       let nouveaux = JSON.parse(e.target.result);
-      if (!Array.isArray(nouveaux)) {
-        alert("❌ Ce fichier n'est pas bon !");
-        return;
-      }
+      if (!Array.isArray(nouveaux)) { alert("❌ Ce fichier n'est pas bon !"); return; }
       if (confirm("Tu veux importer " + nouveaux.length + " élèves ?\nÇa va remplacer la liste actuelle.")) {
         eleves = nouveaux;
+        eleves.forEach(el => { if(!el.code) el.code = genererCode(); });
         sauvegarderEleves();
         classeOuverte = null;
         document.getElementById("filtreClasse").value = "Toutes";
@@ -358,9 +356,7 @@ function importerEleves(event) {
         afficherEleves();
         alert("✅ Super ! " + nouveaux.length + " élèves importés !");
       }
-    } catch (err) {
-      alert("❌ Fichier illisible !");
-    }
+    } catch (err) { alert("❌ Fichier illisible !"); }
   };
   reader.readAsText(file);
   event.target.value = "";
