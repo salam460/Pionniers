@@ -28,6 +28,57 @@ function sauvegarderEleves() {
   localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
 }
 
+// ===== AUTO-PUSH GITHUB - Plus besoin d'exporter =====
+let tokenGithub = localStorage.getItem("token_github") || "";
+
+function demanderToken(){
+  let t = prompt("Colle ton token GitHub (une seule fois, il restera sur ce PC) :");
+  if(t){
+    tokenGithub = t.trim();
+    localStorage.setItem("token_github", tokenGithub);
+    alert("✅ Token enregistré, maintenant tout est automatique !");
+    pousserElevesAuto();
+  }
+}
+
+async function pousserElevesAuto(){
+  if(!tokenGithub){
+    console.log("Pas de token, pas d'auto-push");
+    return;
+  }
+  try{
+    // 1. On récupère le fichier actuel pour avoir son SHA
+    let res = await fetch("https://api.github.com/repos/salam460/Pionniers/contents/eleves.json", {
+      headers: { "Authorization": "Bearer " + tokenGithub, "Accept": "application/vnd.github+json" }
+    });
+    let sha = null;
+    if(res.ok){ let data = await res.json(); sha = data.sha; }
+
+    // 2. On envoie le nouveau
+    let contenu = btoa(unescape(encodeURIComponent(JSON.stringify(eleves, null, 2))));
+    let res2 = await fetch("https://api.github.com/repos/salam460/Pionniers/contents/eleves.json", {
+      method: "PUT",
+      headers: { "Authorization": "Bearer " + tokenGithub, "Accept": "application/vnd.github+json" },
+      body: JSON.stringify({
+        message: "auto: eleves a jour",
+        content: contenu,
+        sha: sha || undefined
+      })
+    });
+    if(res2.ok) console.log("✅ Auto-push OK");
+    else console.log("❌ Auto-push raté", await res2.text());
+  }catch(e){ console.log("Erreur auto-push", e); }
+}
+
+// On remplace sauvegarderEleves pour qu'elle pousse toute seule
+const _sauvegarderOrigine = sauvegarderEleves;
+function sauvegarderEleves(){
+  _sauvegarderOrigine();
+  // On attend 1 seconde pour ne pas pousser 10 fois d'un coup
+  clearTimeout(window._timerPush);
+  window._timerPush = setTimeout(pousserElevesAuto, 1000);
+}
+
 function normaliserClasse(classe) {
   if (!classe) return "Terminale A";
   let c = classe.trim().replace(/\s+/g, " ");
@@ -231,6 +282,7 @@ function ajouterPlusieursEleves() {
   afficherEleves();
   document.getElementById("matricule").value = genererMatricule();
 }
+
 
 function supprimerEleve(index) {
   if (confirm("Tu veux vraiment supprimer " + eleves[index].nom + " ?")) {

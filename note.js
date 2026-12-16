@@ -1,14 +1,46 @@
+// ==========================================
+// NOTE.JS - PROPRE + FINAL
+// Trouve par matricule, jamais par nom
+// Paiement en objet, pour que le gardien comprenne
+// Auto-push GitHub, plus besoin d'exporter
+// ==========================================
+
 let eleves = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
-let nomChoisi = localStorage.getItem("eleveSelectionne");
-let eleve = eleves.find(e => e.nom === nomChoisi) || eleves[0];
+
+// 1. ON CHERCHE PAR MATRICULE DANS L'URL, JAMAIS PAR eleveSelectionne
+const paramsNote = new URLSearchParams(window.location.search);
+const matriculeNote = paramsNote.get("matricule") || paramsNote.get("id");
+let eleve = eleves.find(e => String(e.matricule) === String(matriculeNote)) || eleves[0];
 let matieres = ["Maths","Francais","Anglais","Histoire","Physique","SVT"];
+
+// ===== AUTO-PUSH GITHUB - même token que le tableau =====
+async function pousserElevesAuto(){
+  let token = localStorage.getItem("token_github") || "";
+  if(!token) return;
+  try{
+    let res = await fetch("https://api.github.com/repos/salam460/Pionniers/contents/eleves.json", {
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" }
+    });
+    let sha = null;
+    if(res.ok){ let data = await res.json(); sha = data.sha; }
+    let contenu = btoa(unescape(encodeURIComponent(JSON.stringify(eleves, null, 2))));
+    await fetch("https://api.github.com/repos/salam460/Pionniers/contents/eleves.json", {
+      method: "PUT",
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" },
+      body: JSON.stringify({ message: "auto: notes/paiement a jour", content: contenu, sha: sha || undefined })
+    });
+  }catch(e){ console.log("Erreur auto-push", e); }
+}
+function pousserApresSave(){
+  clearTimeout(window._timerPushNote);
+  window._timerPushNote = setTimeout(pousserElevesAuto, 1000);
+}
 
 if (eleve) {
   document.getElementById("nom-eleve").textContent = eleve.nom;
   document.getElementById("classe-eleve").textContent = eleve.classe;
   document.getElementById("matricule-eleve").textContent = eleve.matricule;
   document.getElementById("code-secret").value = eleve.code || "";
-  // Remplir les devoirs existants
   matieres.forEach(function(m){
     let n = (eleve.notes && eleve.notes[m]) || {};
     ["d1","d2","d3","d4"].forEach(function(d){
@@ -36,7 +68,6 @@ function calculerMoyenne() {
   });
   let elGen = document.getElementById("moyenne");
   if (elGen) elGen.textContent = count ? (total/count).toFixed(2) : "...";
-  // Recalculer à chaque frappe
   matieres.forEach(function(m){
     ["d1","d2","d3","d4"].forEach(function(d){
       let el = document.getElementById(m + "-" + d);
@@ -56,21 +87,26 @@ function sauvegarderNotes() {
     eleve.notes[m] = { d1: d1, d2: d2, d3: d3, d4: d4 };
   });
   eleve.code = document.getElementById("code-secret").value;
-  // Moyenne générale cachée mais calculée
   let elGen = document.getElementById("moyenne");
   eleve.moyenne = elGen ? parseFloat(elGen.textContent) || 0 : 0;
   localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
-  alert("✅ Notes enregistrées avec Devoir 4 !");
+  pousserApresSave();
+  alert("✅ Notes enregistrées avec Devoir 4 ! + Auto-push en cours...");
 }
 
 function marquerPaiement(paye) {
   if (!eleve) return;
   let mois = document.getElementById("mois-paiement").value;
   let montant = document.getElementById("montant-paiement").value || "10000";
-  eleve.paiement = paye ? "PAYE" : "NON PAYE";
+  // FORMAT QUE LE GARDIEN COMPREND
+  eleve.paye = paye ? true : false;
+  eleve.paiement = paye
+    ? { total: Number(montant), paye: Number(montant), reste: 0 }
+    : { total: Number(montant), paye: 0, reste: Number(montant) };
   eleve.mois = mois;
   eleve.montant = montant;
   localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
+  pousserApresSave();
   afficherPaiement();
   alert(paye ? "✅ " + mois + " : PAYÉ" : "❌ " + mois + " : NON PAYÉ");
 }
@@ -79,7 +115,8 @@ function afficherPaiement() {
   let bandeau = document.getElementById("bandeau-paiement");
   let statut = document.getElementById("statut-paiement");
   if (!eleve || !bandeau) return;
-  if (eleve.paiement === "PAYE") {
+  let estPaye = eleve.paye === true || eleve.paiement === "PAYE" || (eleve.paiement && eleve.paiement.reste === 0);
+  if (estPaye) {
     bandeau.textContent = "🟢 " + (eleve.mois || "Décembre") + " : PAYÉ - " + (eleve.montant || "") + " F - ENTRÉE AUTORISÉE";
     bandeau.style.background = "#d1fae5"; bandeau.style.color = "green";
     if (statut) statut.textContent = "✅ Payé";
