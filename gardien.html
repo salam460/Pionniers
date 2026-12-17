@@ -86,7 +86,7 @@ function getBase(){
   for(let k in ELEVES_JSON) base[String(k)] = ELEVES_JSON[k];
   // 4. Tableau sur ce PC (localStorage "eleves")
   try{
-    let list = JSON.parse(localStorage.getItem("eleves") || "[]");
+    let list = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
     if(Array.isArray(list)){
       list.forEach(e => { if(e.matricule) base[String(e.matricule)] = normaliser(e); });
     }

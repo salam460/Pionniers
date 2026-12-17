@@ -2,33 +2,44 @@
 // TABLEAU.JS - Les Pionniers - PROPRE + FINAL
 // ==========================================
 
-// F5 = toujours en haut, jamais en bas - DOIT ETRE EN HAUT
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.addEventListener('load', () => window.scrollTo(0, 0));
 
+// ===== 1. CHARGEMENT DES ÉLÈVES =====
 let elevesSauvegardes = localStorage.getItem("eleves_pionniers");
 let eleves;
+
 if (elevesSauvegardes) {
-  eleves = JSON.parse(elevesSauvegardes);
+  try { eleves = JSON.parse(elevesSauvegardes); }
+  catch(e){ eleves = []; }
 } else {
-  eleves = [
-    { matricule: "2026-001", nom: "Awa Diallo", classe: "Terminale A", code: "1111" },
-    { matricule: "2026-002", nom: "Moussa Fall", classe: "Terminale A", code: "2222" },
-    { matricule: "2026-003", nom: "Fatou Ndiaye", classe: "1ère A", code: "3333" },
-    { matricule: "2026-004", nom: "Ibrahima Sow", classe: "2nde B", code: "4444" },
-  ];
+  eleves = [];
+  // En ligne : si localStorage vide, on charge eleves.json sur GitHub (31 élèves)
+  // et pas les 4 par défaut
+  fetch('eleves.json?v=' + Date.now())
+    .then(r => r.json())
+    .then(data => {
+      if (Array.isArray(data) && data.length > 0) {
+        eleves = data;
+        eleves.forEach(e => { if(!e.code) e.code = genererCode(); });
+        localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
+        afficherEleves();
+        let m = document.getElementById("matricule");
+        if(m) m.value = genererMatricule();
+      }
+    }).catch(()=>{});
 }
 
 // Si un ancien élève n'a pas de code, on lui en donne un
-eleves.forEach(e => { if(!e.code) e.code = genererCode(); });
+if (eleves) eleves.forEach(e => { if(!e.code) e.code = genererCode(); });
 
 let classeOuverte = null;
 
-function sauvegarderEleves() {
+function sauvegarderElevesLocal(){
   localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
 }
 
-// ===== AUTO-PUSH GITHUB - Plus besoin d'exporter =====
+// ===== 2. GITHUB AUTO-PUSH (eleves.json + eleves.js) =====
 let tokenGithub = localStorage.getItem("token_github") || "";
 
 function demanderToken(){
@@ -41,44 +52,55 @@ function demanderToken(){
   }
 }
 
+async function getSha(nomFichier){
+  try{
+    let res = await fetch("https://api.github.com/repos/salam460/Pionniers/contents/" + nomFichier, {
+      headers: { "Authorization": "Bearer " + tokenGithub, "Accept": "application/vnd.github+json" }
+    });
+    if(res.ok){ let d = await res.json(); return d.sha; }
+  }catch(e){}
+  return null;
+}
+
+async function pousserFichier(nomFichier, contenuTexte, sha){
+  let res = await fetch("https://api.github.com/repos/salam460/Pionniers/contents/" + nomFichier, {
+    method: "PUT",
+    headers: { "Authorization": "Bearer " + tokenGithub, "Accept": "application/vnd.github+json" },
+    body: JSON.stringify({
+      message: "auto: eleves a jour",
+      content: btoa(unescape(encodeURIComponent(contenuTexte))),
+      sha: sha || undefined
+    })
+  });
+  return res.ok;
+}
+
 async function pousserElevesAuto(){
   if(!tokenGithub){
     console.log("Pas de token, pas d'auto-push");
     return;
   }
   try{
-    // 1. On récupère le fichier actuel pour avoir son SHA
-    let res = await fetch("https://api.github.com/repos/salam460/Pionniers/contents/eleves.json", {
-      headers: { "Authorization": "Bearer " + tokenGithub, "Accept": "application/vnd.github+json" }
-    });
-    let sha = null;
-    if(res.ok){ let data = await res.json(); sha = data.sha; }
-
-    // 2. On envoie le nouveau
-    let contenu = btoa(unescape(encodeURIComponent(JSON.stringify(eleves, null, 2))));
-    let res2 = await fetch("https://api.github.com/repos/salam460/Pionniers/contents/eleves.json", {
-      method: "PUT",
-      headers: { "Authorization": "Bearer " + tokenGithub, "Accept": "application/vnd.github+json" },
-      body: JSON.stringify({
-        message: "auto: eleves a jour",
-        content: contenu,
-        sha: sha || undefined
-      })
-    });
-    if(res2.ok) console.log("✅ Auto-push OK");
-    else console.log("❌ Auto-push raté", await res2.text());
+    // 1. eleves.json -> pour le tableau
+    let shaJson = await getSha("eleves.json");
+    await pousserFichier("eleves.json", JSON.stringify(eleves, null, 2), shaJson);
+    // 2. eleves.js -> pour gardien + parent + carte
+    let obj = {};
+    eleves.forEach(e => { obj[e.matricule] = e; });
+    let js = "const ELEVES = " + JSON.stringify(obj, null, 2) + ";\n";
+    let shaJs = await getSha("eleves.js");
+    await pousserFichier("eleves.js", js, shaJs);
+    console.log("✅ Auto-push OK : eleves.json + eleves.js (" + eleves.length + " élèves)");
   }catch(e){ console.log("Erreur auto-push", e); }
 }
 
-// On remplace sauvegarderEleves pour qu'elle pousse toute seule
-const _sauvegarderOrigine = sauvegarderEleves;
 function sauvegarderEleves(){
-  _sauvegarderOrigine();
-  // On attend 1 seconde pour ne pas pousser 10 fois d'un coup
+  sauvegarderElevesLocal();
   clearTimeout(window._timerPush);
   window._timerPush = setTimeout(pousserElevesAuto, 1000);
 }
 
+// ===== 3. UTILS =====
 function normaliserClasse(classe) {
   if (!classe) return "Terminale A";
   let c = classe.trim().replace(/\s+/g, " ");
@@ -103,6 +125,23 @@ function defilerVersTableau() {
   if (cible) cible.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function genererMatricule() {
+  let max = 0;
+  for (let e of eleves) {
+    let num = parseInt(String(e.matricule).split("-")[1]);
+    if (!isNaN(num) && num > max) max = num;
+  }
+  return "2026-" + String(max + 1).padStart(3, "0");
+}
+
+function genererCode(){
+  let code;
+  do { code = String(Math.floor(1000 + Math.random() * 9000)); }
+  while (eleves.some(e => String(e.code) === code));
+  return code;
+}
+
+// ===== 4. AFFICHAGE =====
 function afficherCartesClasses() {
   let conteneur = document.getElementById("cartes-classes");
   if (!conteneur) return;
@@ -219,28 +258,12 @@ function afficherResultats(liste, titre, detail) {
   if (total) total.textContent = "Total : " + eleves.length + " élèves";
 }
 
-function genererMatricule() {
-  let max = 0;
-  for (let e of eleves) {
-    let num = parseInt(String(e.matricule).split("-")[1]);
-    if (!isNaN(num) && num > max) max = num;
-  }
-  return "2026-" + String(max + 1).padStart(3, "0");
-}
-
-// UNE SEULE FOIS, pas 2 fois
-function genererCode(){
-  let code;
-  do { code = String(Math.floor(1000 + Math.random() * 9000)); }
-  while (eleves.some(e => String(e.code) === code));
-  return code;
-}
-
+// ===== 5. ACTIONS ÉLÈVES =====
 function ajouterEleve() {
   let nom = document.getElementById("nom").value.trim();
   let classe = normaliserClasse(document.getElementById("classeAjout").value);
   if (nom === "") { alert("Remplis le nom !"); return; }
-  eleves.push({ matricule: genererMatricule(), nom: nom, classe: classe, code: genererCode() });
+  eleves.push({ matricule: genererMatricule(), nom: nom, classe: classe, code: genererCode(), moyenne: 0, paye: false, notes: {} });
   sauvegarderEleves();
   document.getElementById("filtreClasse").value = "Toutes";
   document.getElementById("recherche").value = "";
@@ -282,7 +305,6 @@ function ajouterPlusieursEleves() {
   afficherEleves();
   document.getElementById("matricule").value = genererMatricule();
 }
-
 
 function supprimerEleve(index) {
   if (confirm("Tu veux vraiment supprimer " + eleves[index].nom + " ?")) {
@@ -343,7 +365,6 @@ function retournerEleve(index) {
   afficherEleves();
 }
 
-// BOUTON CODE PARENT
 function voirCode(index){
   let eleve = eleves[index];
   if(!eleve.code){ eleve.code = genererCode(); sauvegarderEleves(); }
@@ -365,29 +386,11 @@ function voirNotes(index) {
   ouvrirDansTerminal("note.html?matricule=" + eleve.matricule, "📚 Notes - " + eleve.nom);
 }
 
-document.getElementById("recherche").addEventListener("input", function() {
-  afficherEleves();
-  if (this.value.trim() !== "") defilerVersTableau();
-});
-document.getElementById("filtreClasse").addEventListener("change", function() {
-  if (this.value !== "Toutes") classeOuverte = this.value;
-  else classeOuverte = null;
-  afficherEleves();
-  if (this.value !== "Toutes") defilerVersTableau();
-});
-
-afficherEleves();
-document.getElementById("matricule").value = genererMatricule();
-
+// ===== 6. EXPORT / IMPORT =====
 function exporterEleves() {
   if (eleves.length === 0) { alert("⚠️ Aucun élève à exporter !"); return; }
-  let contenu = JSON.stringify(eleves, null, 2);
-  let blob = new Blob([contenu], { type: "application/json" });
-  let lien = document.createElement("a");
-  lien.href = URL.createObjectURL(blob);
-  lien.download = "eleves.json";
-  lien.click();
-  alert("✅ Fichier téléchargé : eleves.json\nMets-le dans le dossier Pionniers et fais git push.");
+  if(!tokenGithub){ alert("Clique d'abord sur 🔑 Connecter GitHub"); return; }
+  pousserElevesAuto().then(()=> alert("✅ Exporté sur GitHub : " + eleves.length + " élèves (eleves.json + eleves.js)"));
 }
 
 function importerEleves(event) {
@@ -413,3 +416,21 @@ function importerEleves(event) {
   reader.readAsText(file);
   event.target.value = "";
 }
+
+// ===== 7. INIT =====
+let rech = document.getElementById("recherche");
+if(rech) rech.addEventListener("input", function() {
+  afficherEleves();
+  if (this.value.trim() !== "") defilerVersTableau();
+});
+let filt = document.getElementById("filtreClasse");
+if(filt) filt.addEventListener("change", function() {
+  if (this.value !== "Toutes") classeOuverte = this.value;
+  else classeOuverte = null;
+  afficherEleves();
+  if (this.value !== "Toutes") defilerVersTableau();
+});
+
+afficherEleves();
+let matInput = document.getElementById("matricule");
+if(matInput) matInput.value = genererMatricule();
