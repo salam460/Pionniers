@@ -1,121 +1,121 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vérification Élève - Les Pionniers</title>
-  <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-    body { background: #f1f5f9; margin: 0; padding: 16px; display: flex; justify-content: center; }
-    .carte { background: white; width: 100%; max-width: 420px; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.15); text-align: center; padding-bottom: 20px; }
-    .haut { background: linear-gradient(90deg, #1e3a8a, #2563eb); color: white; padding: 18px; }
-    .haut .verifie { font-size: 20px; font-weight: 800; }
-    .haut .ecole { font-size: 12px; color: #dbeafe; margin-top: 4px; letter-spacing: 1px; }
-    .photo { width: 130px; height: 160px; object-fit: cover; border-radius: 14px; margin: 18px auto 10px auto; background: #e2e8f0; display: block; border: 3px solid #1e3a8a; }
-    .nom { font-size: 24px; font-weight: 800; margin: 0; color: #0f172a; text-transform: uppercase; }
-    .info { color: #475569; margin: 6px 0; font-size: 15px; }
-    .info b { color: #1e3a8a; }
-    .statut-ok { background: #dcfce7; color: #166534; padding: 12px; border-radius: 12px; margin: 16px; font-weight: 800; font-size: 17px; }
-    .statut-non { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 12px; margin: 16px; font-weight: 800; font-size: 17px; }
-    .choix { display: flex; gap: 10px; justify-content: center; margin: 10px 16px; }
-    .choix button { flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #e2e8f0; background: white; font-weight: 700; cursor: pointer; font-size: 14px; }
-    .choix button.active { background: #1e3a8a; color: white; border-color: #1e3a8a; }
-    .btn-notes { display: none; background: #f59e0b; color: white; border: none; padding: 13px 20px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; margin: 10px auto 0 auto; }
-    .bas { font-size: 11px; color: #94a3b8; margin-top: 16px; letter-spacing: 0.5px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent - Les Pionniers</title>
+<style>
+  *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{background:#f1f5f9;margin:0;padding:16px;display:flex;justify-content:center}
+  .carte{background:white;width:100%;max-width:420px;border-radius:20px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.15);text-align:center;padding-bottom:20px}
+  .haut{background:linear-gradient(90deg,#1e3a8a,#2563eb);color:white;padding:18px}
+  .haut .verifie{font-size:20px;font-weight:800}
+  .haut .ecole{font-size:12px;color:#dbeafe;margin-top:4px;letter-spacing:1px}
+  .photo{width:130px;height:160px;object-fit:cover;border-radius:14px;margin:18px auto 10px auto;background:#e2e8f0;display:block;border:3px solid #1e3a8a}
+  .nom{font-size:24px;font-weight:800;margin:0;color:#0f172a;text-transform:uppercase}
+  .info{color:#475569;margin:6px 0;font-size:15px}
+  .info b{color:#1e3a8a}
+  .statut-ok{background:#dcfce7;color:#166534;padding:12px;border-radius:12px;margin:16px;font-weight:800;font-size:17px}
+  .statut-non{background:#fee2e2;color:#991b1b;padding:12px;border-radius:12px;margin:16px;font-weight:800;font-size:17px}
+  .zone-code{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;margin:16px;padding:16px}
+  .zone-code h3{margin:0 0 10px;color:#92400e}
+  .zone-code input{width:100%;padding:13px;border-radius:10px;border:2px solid #e2e8f0;font-size:20px;text-align:center;letter-spacing:4px;font-weight:800}
+  .zone-code button{width:100%;margin-top:10px;background:#059669;color:white;border:none;padding:13px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer}
+  .btn-fermer{display:block;margin:16px;background:#1e3a8a;color:white;text-decoration:none;padding:13px;border-radius:10px;font-weight:700}
+  .bas{font-size:11px;color:#94a3b8;margin-top:16px}
+  .erreur{color:#dc2626;font-weight:700;margin-top:8px;display:none}
+</style>
 </head>
 <body>
+<div class="carte">
+  <div class="haut"><div class="verifie">✅ ÉLÈVE VÉRIFIÉ</div><div class="ecole">LES PIONNIERS DE RUFISQUE</div></div>
+  <div id="photo-defaut" style="font-size:70px;margin:18px 0 10px 0">👤</div>
+  <img id="photo" class="photo" src="" alt="Photo" style="display:none">
+  <h1 class="nom" id="nom">Chargement...</h1>
+  <p class="info">Classe : <b id="classe">...</b></p>
+  <p class="info">Matricule : <b id="matricule">...</b></p>
+  <div id="statut" class="statut-ok">🟢 AUTORISÉ À ENTRER</div>
 
-  <div class="carte">
-    <div class="haut">
-      <div class="verifie">✅ ÉLÈVE VÉRIFIÉ</div>
-      <div class="ecole">LES PIONNIERS DE RUFISQUE - DSDIGITAL</div>
-    </div>
-
-    <img id="photo" class="photo" src="" alt="Photo" style="display:none;">
-    <div id="photo-defaut" style="font-size:70px; margin:18px 0 10px 0;">👤</div>
-
-    <h1 class="nom" id="nom">...</h1>
-    <p class="info">Classe : <b id="classe">...</b></p>
-    <p class="info">Matricule : <b id="matricule">...</b></p>
-
-    <!-- STATUT : GARDIEN + PARENT -->
-    <div id="statut" class="statut-ok">🟢 AUTORISÉ À ENTRER</div>
-
-    <!-- CHOIX : QUI SCANNE ? -->
-    <div class="choix">
-      <button id="btn-gardien" class="active" onclick="choisirRole('gardien')">🛡️ Gardien</button>
-      <button id="btn-parent" onclick="choisirRole('parent')">👨‍👩‍👦 Parent</button>
-    </div>
-
-    <!-- BOUTON NOTES : SEULEMENT POUR PARENT -->
-    <button id="btn-notes" class="btn-notes" onclick="voirNotes()">📚 Voir les notes</button>
-
-    <p class="bas">CARTE ÉLÈVE CONNECTÉE - DSDIGITAL<br>Vérifié le <span id="date"></span></p>
+  <!-- CASE CODE PARENT - C'EST ICI QUE TOUT SE JOUE -->
+  <div class="zone-code">
+    <h3>🔑 Code Parent</h3>
+    <p style="margin:0 0 10px;color:#64748b;font-size:13px">Entrez le code donné par l'école pour voir les notes</p>
+    <input id="codeInput" type="password" inputmode="numeric" placeholder="••••" maxlength="4">
+    <button onclick="verifierCode()">📚 Voir les notes</button>
+    <div id="erreur" class="erreur">❌ Code incorrect, demandez le bon code à l'école</div>
   </div>
 
+  <a class="btn-fermer" href="javascript:history.back()">⬅ Fermer</a>
+  <p class="bas">CARTE ÉLÈVE CONNECTÉE<br>Vérifié le <span id="date"></span></p>
+</div>
+
+<script src="eleves.js"></script>
 <script>
-  let eleveActuel = null;
+let eleveActuel = null;
+let mat = new URLSearchParams(location.search).get("matricule") || "";
 
-  // Récupérer matricule dans le lien : ?matricule=2026-031
-  let params = new URLSearchParams(window.location.search);
-  let matriculeURL = params.get("matricule");
-  let roleURL = params.get("role"); // gardien ou parent
-
-  // Chercher l'élève dans les élèves enregistrés (si on est sur le même téléphone/PC)
-  let eleves = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
-  if (matriculeURL) eleveActuel = eleves.find(e => e.matricule === matriculeURL);
-
-  // Si pas trouvé (ex : téléphone du directeur qui n'a pas la liste), on affiche quand même le matricule
-  // et on met un exemple pour la démo de demain
-  if (!eleveActuel && matriculeURL) {
-    // Démo : Cheikh Gueye
-    if (matriculeURL === "2026-031") {
-      eleveActuel = { nom: "Cheikh Gueye", classe: "Terminale A", matricule: "2026-031", autorise: true };
-    } else {
-      eleveActuel = { nom: "Élève " + matriculeURL, classe: "...", matricule: matriculeURL, autorise: true };
+function normaliser(e){
+  let c = {...e};
+  let total = 75000, paye = 0;
+  if(c.paiement && typeof c.paiement === "object"){ total = Number(c.paiement.total ?? 75000); paye = Number(c.paiement.paye ?? 0); }
+  else if(c.paye === true) paye = 75000;
+  else if(typeof c.montantPaye === "number") paye = c.montantPaye;
+  c.paiement = {total, paye, reste: total-paye};
+  return c;
+}
+function getBase(){
+  let base = {};
+  if(typeof ELEVES !== "undefined") for(let k in ELEVES) base[String(k)] = normaliser(ELEVES[k]);
+  try{
+    let list = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
+    if(Array.isArray(list)) list.forEach(e=>{ if(e.matricule) base[String(e.matricule)] = normaliser(e); });
+  }catch(e){}
+  return base;
+}
+async function charger(){
+  // 1. Base locale + eleves.js
+  let base = getBase();
+  // 2. eleves.json GitHub (les 31 vrais)
+  try{
+    let r = await fetch('eleves.json?v=' + Date.now());
+    if(r.ok){
+      let data = await r.json();
+      if(Array.isArray(data)) data.forEach(e=>{ if(e.matricule) base[String(e.matricule)] = normaliser(e); });
     }
+  }catch(e){}
+  eleveActuel = base[mat];
+  if(!eleveActuel){
+    document.getElementById("nom").textContent = "Introuvable";
+    document.getElementById("classe").textContent = "-";
+    document.getElementById("matricule").textContent = mat;
+    return;
   }
-
-  if (eleveActuel) {
-    document.getElementById("nom").textContent = eleveActuel.nom;
-    document.getElementById("classe").textContent = eleveActuel.classe;
-    document.getElementById("matricule").textContent = eleveActuel.matricule;
-    if (eleveActuel.photo) {
-      let img = document.getElementById("photo");
-      img.src = eleveActuel.photo;
-      img.style.display = "block";
-      document.getElementById("photo-defaut").style.display = "none";
-    }
-    // Statut : autorisé ou non - si tu as un champ "autorise" ou "paye", on l'utilise
-    let autorise = eleveActuel.autorise !== false;
-    let statut = document.getElementById("statut");
-    if (autorise) {
-      statut.className = "statut-ok";
-      statut.textContent = "🟢 AUTORISÉ À ENTRER";
-    } else {
-      statut.className = "statut-non";
-      statut.textContent = "🔴 NON AUTORISÉ";
-    }
+  document.getElementById("nom").textContent = eleveActuel.nom;
+  document.getElementById("classe").textContent = eleveActuel.classe;
+  document.getElementById("matricule").textContent = eleveActuel.matricule;
+  if(eleveActuel.photo){
+    let img = document.getElementById("photo");
+    img.src = eleveActuel.photo; img.style.display = "block";
+    document.getElementById("photo-defaut").style.display = "none";
   }
-
-  function choisirRole(role) {
-    document.getElementById("btn-gardien").classList.toggle("active", role === "gardien");
-    document.getElementById("btn-parent").classList.toggle("active", role === "parent");
-    // Parent voit le bouton Notes, Gardien ne le voit pas
-    document.getElementById("btn-notes").style.display = role === "parent" ? "block" : "none";
+  let statut = document.getElementById("statut");
+  if(eleveActuel.paiement.reste <= 0){ statut.className="statut-ok"; statut.textContent="🟢 AUTORISÉ À ENTRER - PAYÉ"; }
+  else { statut.className="statut-non"; statut.textContent="🔴 NON PAYÉ - Reste "+eleveActuel.paiement.reste+" F"; }
+}
+function verifierCode(){
+  let saisie = document.getElementById("codeInput").value.trim();
+  let err = document.getElementById("erreur");
+  if(!eleveActuel){ err.style.display="block"; return; }
+  // Le code est celui du tableau : eleve.code
+  if(String(saisie) === String(eleveActuel.code)){
+    window.location.href = "note.html?matricule=" + eleveActuel.matricule + "&code=" + saisie;
+  } else {
+    err.style.display = "block";
   }
-
-  function voirNotes() {
-    if (eleveActuel) {
-      window.location.href = "note.html?matricule=" + eleveActuel.matricule;
-    }
-  }
-
-  document.getElementById("date").textContent = new Date().toLocaleDateString("fr-FR");
-  if (roleURL === "parent") choisirRole("parent");
-  else choisirRole("gardien");
+}
+document.getElementById("codeInput").addEventListener("keypress", e=>{ if(e.key==="Enter") verifierCode(); });
+document.getElementById("date").textContent = new Date().toLocaleDateString("fr-FR");
+charger();
 </script>
-
 </body>
 </html>

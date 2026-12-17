@@ -1,34 +1,81 @@
 // ==========================================
-// NOTE.JS - PROPRE + FINAL
-// Trouve par matricule, jamais par nom
-// Paiement en objet, pour que le gardien comprenne
-// Auto-push GitHub, plus besoin d'exporter
+// NOTE.JS - PROPRE + FINAL + SÉCURISÉ
+// - Trouve par matricule, jamais eleves[0]
+// - Si pas prof, impossible d'enregistrer
+// - Pousse eleves.json + eleves.js
 // ==========================================
 
 let eleves = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
 
-// 1. ON CHERCHE PAR MATRICULE DANS L'URL, JAMAIS PAR eleveSelectionne
 const paramsNote = new URLSearchParams(window.location.search);
 const matriculeNote = paramsNote.get("matricule") || paramsNote.get("id");
-let eleve = eleves.find(e => String(e.matricule) === String(matriculeNote)) || eleves[0];
+const modeNote = paramsNote.get("mode") || ""; // "prof" si vient du tableau
+const EST_PROF = (modeNote === "prof");
+
+let eleve = null;
 let matieres = ["Maths","Francais","Anglais","Histoire","Physique","SVT"];
 
-// ===== AUTO-PUSH GITHUB - même token que le tableau =====
+// --- Si localStorage vide (téléphone parent), on charge eleves.json GitHub ---
+async function chargerEleveDepuisGithub(){
+  try{
+    let r = await fetch('eleves.json?v=' + Date.now());
+    if(r.ok){
+      let data = await r.json();
+      if(Array.isArray(data) && data.length > 0){
+        // On ne remplace pas si on a déjà la liste locale
+        if(eleves.length === 0) eleves = data;
+        let trouve = data.find(e => String(e.matricule) === String(matriculeNote));
+        if(trouve){
+          eleve = trouve;
+          // On met à jour la liste locale pour l'affichage
+          let idx = eleves.findIndex(e => String(e.matricule) === String(matriculeNote));
+          if(idx >= 0) eleves[idx] = eleve; else eleves.push(eleve);
+          remplirChamps();
+          afficherPaiement();
+        }
+      }
+    }
+  }catch(e){}
+}
+
+// On cherche SANS fallback vers eleves[0] - jamais !
+if(matriculeNote){
+  eleve = eleves.find(e => String(e.matricule) === String(matriculeNote)) || null;
+}
+if(!eleve && matriculeNote){
+  // Pas trouvé en local, on essaie GitHub
+  chargerEleveDepuisGithub();
+}
+
+// ===== AUTO-PUSH : eleves.json + eleves.js =====
+async function getSha(nomFichier, token){
+  try{
+    let res = await fetch("https://api.github.com/repos/salam460/Pionniers/contents/" + nomFichier, {
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" }
+    });
+    if(res.ok){ let d = await res.json(); return d.sha; }
+  }catch(e){}
+  return null;
+}
+async function pousserFichier(nomFichier, contenu, token, sha){
+  await fetch("https://api.github.com/repos/salam460/Pionniers/contents/" + nomFichier, {
+    method: "PUT",
+    headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" },
+    body: JSON.stringify({ message: "auto: notes/paiement a jour", content: btoa(unescape(encodeURIComponent(contenu))), sha: sha || undefined })
+  });
+}
 async function pousserElevesAuto(){
   let token = localStorage.getItem("token_github") || "";
   if(!token) return;
   try{
-    let res = await fetch("https://api.github.com/repos/salam460/Pionniers/contents/eleves.json", {
-      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" }
-    });
-    let sha = null;
-    if(res.ok){ let data = await res.json(); sha = data.sha; }
-    let contenu = btoa(unescape(encodeURIComponent(JSON.stringify(eleves, null, 2))));
-    await fetch("https://api.github.com/repos/salam460/Pionniers/contents/eleves.json", {
-      method: "PUT",
-      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" },
-      body: JSON.stringify({ message: "auto: notes/paiement a jour", content: contenu, sha: sha || undefined })
-    });
+    let shaJson = await getSha("eleves.json", token);
+    await pousserFichier("eleves.json", JSON.stringify(eleves, null, 2), token, shaJson);
+    let obj = {};
+    eleves.forEach(e => { obj[e.matricule] = e; });
+    let js = "const ELEVES = " + JSON.stringify(obj, null, 2) + ";\n";
+    let shaJs = await getSha("eleves.js", token);
+    await pousserFichier("eleves.js", js, token, shaJs);
+    console.log("✅ Auto-push notes OK");
   }catch(e){ console.log("Erreur auto-push", e); }
 }
 function pousserApresSave(){
@@ -36,48 +83,58 @@ function pousserApresSave(){
   window._timerPushNote = setTimeout(pousserElevesAuto, 1000);
 }
 
-if (eleve) {
-  document.getElementById("nom-eleve").textContent = eleve.nom;
-  document.getElementById("classe-eleve").textContent = eleve.classe;
-  document.getElementById("matricule-eleve").textContent = eleve.matricule;
-  document.getElementById("code-secret").value = eleve.code || "";
+function remplirChamps(){
+  if(!eleve) return;
+  let nomEl = document.getElementById("nom-eleve");
+  if(nomEl) nomEl.textContent = eleve.nom;
+  let clEl = document.getElementById("classe-eleve");
+  if(clEl) clEl.textContent = eleve.classe;
+  let matEl = document.getElementById("matricule-eleve");
+  if(matEl) matEl.textContent = eleve.matricule;
+  let codeEl = document.getElementById("code-secret");
+  if(codeEl) codeEl.value = eleve.code || "";
   matieres.forEach(function(m){
     let n = (eleve.notes && eleve.notes[m]) || {};
+    // Si notes[m] est un chiffre (ancien format), on le met en d1
+    if(typeof n === "number") n = {d1: n};
     ["d1","d2","d3","d4"].forEach(function(d){
       let el = document.getElementById(m + "-" + d);
-      if (el && n[d] !== undefined && n[d] !== "") el.value = n[d];
+      if(el && n[d] !== undefined && n[d] !== "") el.value = n[d];
     });
   });
   calculerMoyenne();
 }
 
+if(eleve) remplirChamps();
+
 function calculerMoyenne() {
   let total = 0; let count = 0;
   matieres.forEach(function(m){
-    let v1 = document.getElementById(m + "-d1") ? document.getElementById(m + "-d1").value : "";
-    let v2 = document.getElementById(m + "-d2") ? document.getElementById(m + "-d2").value : "";
-    let v3 = document.getElementById(m + "-d3") ? document.getElementById(m + "-d3").value : "";
-    let v4 = document.getElementById(m + "-d4") ? document.getElementById(m + "-d4").value : "";
-    let notes = [v1, v2, v3, v4].filter(v => v !== "" && v != null).map(Number);
-    if (notes.length > 0) {
+    let notes = ["d1","d2","d3","d4"].map(d => {
+      let el = document.getElementById(m + "-" + d);
+      return el ? el.value : "";
+    }).filter(v => v !== "" && v != null).map(Number);
+    if(notes.length > 0){
       let moy = notes.reduce((a,b) => a+b, 0) / notes.length;
       let elMoy = document.getElementById(m + "-moy");
-      if (elMoy) elMoy.textContent = moy.toFixed(2);
+      if(elMoy) elMoy.textContent = moy.toFixed(2);
       total += moy; count++;
     }
   });
   let elGen = document.getElementById("moyenne");
-  if (elGen) elGen.textContent = count ? (total/count).toFixed(2) : "...";
+  if(elGen) elGen.textContent = count ? (total/count).toFixed(2) : "...";
   matieres.forEach(function(m){
     ["d1","d2","d3","d4"].forEach(function(d){
       let el = document.getElementById(m + "-" + d);
-      if (el) el.oninput = calculerMoyenne;
+      if(el) el.oninput = calculerMoyenne;
     });
   });
 }
 
+// ===== SÉCURITÉ : SEUL LE PROF PEUT ENREGISTRER =====
 function sauvegarderNotes() {
-  if (!eleve) return;
+  if(!EST_PROF){ alert("🔒 Lecture seule - Seul l'école peut modifier les notes"); return; }
+  if(!eleve) return;
   eleve.notes = eleve.notes || {};
   matieres.forEach(function(m){
     let d1 = document.getElementById(m + "-d1").value;
@@ -86,7 +143,9 @@ function sauvegarderNotes() {
     let d4 = document.getElementById(m + "-d4").value;
     eleve.notes[m] = { d1: d1, d2: d2, d3: d3, d4: d4 };
   });
-  eleve.code = document.getElementById("code-secret").value;
+  // Le code ne change QUE si on est prof et que le champ n'est pas vide
+  let codeInput = document.getElementById("code-secret");
+  if(codeInput && codeInput.value.trim() !== "") eleve.code = codeInput.value.trim();
   let elGen = document.getElementById("moyenne");
   eleve.moyenne = elGen ? parseFloat(elGen.textContent) || 0 : 0;
   localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
@@ -95,10 +154,10 @@ function sauvegarderNotes() {
 }
 
 function marquerPaiement(paye) {
-  if (!eleve) return;
+  if(!EST_PROF){ alert("🔒 Lecture seule - Seul l'école peut modifier le paiement"); return; }
+  if(!eleve) return;
   let mois = document.getElementById("mois-paiement").value;
   let montant = document.getElementById("montant-paiement").value || "10000";
-  // FORMAT QUE LE GARDIEN COMPREND
   eleve.paye = paye ? true : false;
   eleve.paiement = paye
     ? { total: Number(montant), paye: Number(montant), reste: 0 }
@@ -114,16 +173,16 @@ function marquerPaiement(paye) {
 function afficherPaiement() {
   let bandeau = document.getElementById("bandeau-paiement");
   let statut = document.getElementById("statut-paiement");
-  if (!eleve || !bandeau) return;
-  let estPaye = eleve.paye === true || eleve.paiement === "PAYE" || (eleve.paiement && eleve.paiement.reste === 0);
-  if (estPaye) {
+  if(!eleve || !bandeau) return;
+  let estPaye = eleve.paye === true || (eleve.paiement && eleve.paiement.reste === 0);
+  if(estPaye){
     bandeau.textContent = "🟢 " + (eleve.mois || "Décembre") + " : PAYÉ - " + (eleve.montant || "") + " F - ENTRÉE AUTORISÉE";
     bandeau.style.background = "#d1fae5"; bandeau.style.color = "green";
-    if (statut) statut.textContent = "✅ Payé";
+    if(statut) statut.textContent = "✅ Payé";
   } else {
     bandeau.textContent = "🔴 " + (eleve.mois || "Décembre") + " : NON PAYÉ - " + (eleve.montant || "") + " F - ENTRÉE REFUSÉE";
     bandeau.style.background = "#fee2e2"; bandeau.style.color = "red";
-    if (statut) statut.textContent = "❌ Non payé";
+    if(statut) statut.textContent = "❌ Non payé";
   }
 }
 afficherPaiement();

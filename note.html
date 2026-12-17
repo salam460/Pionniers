@@ -1,76 +1,140 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Notes de l'élève</title>
-  <style>
-    body { font-family: Arial; padding: 20px; background: #f5f5f5; }
-    .carte { background: white; max-width: 650px; margin: auto; padding: 20px; border-radius: 10px; }
-    h2 { text-align: center; }
-    table { width: 100%; border-collapse: collapse; }
-    td, th { border: 1px solid #ddd; padding: 8px; text-align: center; }
-    td:first-child { text-align: left; font-weight: bold; }
-    input { width: 55px; padding: 5px; text-align: center; }
-    .moy-matiere { font-weight: bold; background: #eef2ff; }
-    button { padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; }
-  </style>
+<meta charset="UTF-8">
+<title>Notes de l'élève</title>
+<style>
+  body{font-family:Arial;padding:20px;background:#f5f5f5}
+  .carte{background:white;max-width:650px;margin:auto;padding:20px;border-radius:10px}
+  h2{text-align:center}
+  table{width:100%;border-collapse:collapse}
+  td,th{border:1px solid #ddd;padding:8px;text-align:center}
+  td:first-child{text-align:left;font-weight:bold}
+  input{width:55px;padding:5px;text-align:center}
+  .moy-matiere{font-weight:bold;background:#eef2ff}
+  button{padding:10px 20px;background:#2563eb;color:white;border:none;border-radius:5px;cursor:pointer}
+  #verrou{max-width:650px;margin:auto;background:white;padding:30px;border-radius:10px;text-align:center}
+  #verrou input{width:120px;padding:12px;font-size:20px;text-align:center;letter-spacing:4px}
+  #verrou button{background:#059669;margin-top:10px}
+  .lecture-seule input{background:#f1f5f9;border:1px solid #e2e8f0}
+</style>
 </head>
 <body>
-  <div id="bandeau-paiement" style="text-align:center;padding:15px;border-radius:10px;font-size:22px;font-weight:bold;background:#eee;">
-  ⏳ Vérification du paiement...
-  </div>
-  <div class="carte">
+<div id="verrou" style="display:none">
+  <h2>🔒 Notes protégées</h2>
+  <p id="verrou-nom">Entrez le code parent pour voir les notes</p>
+  <input id="code-verrou" type="password" maxlength="4" placeholder="••••"><br>
+  <button onclick="deverrouiller()">Déverrouiller</button>
+  <p id="verrou-erreur" style="color:red;display:none">❌ Code incorrect</p>
+  <p><a href="javascript:history.back()">⬅ Retour</a></p>
+</div>
+
+<div id="contenu-principal" style="display:none">
+  <div id="bandeau-paiement" style="text-align:center;padding:15px;border-radius:10px;font-size:22px;font-weight:bold;background:#eee;">⏳ Vérification du paiement...</div>
+  <div class="carte" id="carte-notes">
     <h2>📚 Notes de l'élève</h2>
     <p><b>Nom :</b> <span id="nom-eleve">...</span></p>
     <p><b>Classe :</b> <span id="classe-eleve">...</span></p>
     <p><b>Matricule :</b> <span id="matricule-eleve">...</span></p>
-    <p><b>Code Secret Parent :</b> <input id="code-secret" type="text" maxlength="4" placeholder="Ex: 1234" style="width:80px; padding:5px; text-align:center;"> <small>Seul le parent connaît ce code</small></p>
-
+    <p id="ligne-code" style="display:none"><b>Code Secret Parent :</b> <input id="code-secret" type="text" maxlength="4" placeholder="Ex: 1234" style="width:80px;padding:5px;text-align:center;"> <small>Seul le parent connaît ce code</small></p>
     <table>
-      <tr><th>Matière</th><th>Devoir 1</th><th>Devoir 2</th><th>Devoir 3</th><th>Devoir 4</th><th style="display:none;">Moyenne</th></tr>
-      <tr><td>Maths</td><td><input id="Maths-d1" type="number" min="0" max="20"></td><td><input id="Maths-d2" type="number" min="0" max="20"></td><td><input id="Maths-d3" type="number" min="0" max="20"></td><td><input id="Maths-d4" type="number" min="0" max="20"></td><td id="Maths-moy" class="moy-matiere" style="display:none;">-</td></tr>
-      <tr><td>Français</td><td><input id="Francais-d1" type="number" min="0" max="20"></td><td><input id="Francais-d2" type="number" min="0" max="20"></td><td><input id="Francais-d3" type="number" min="0" max="20"></td><td><input id="Francais-d4" type="number" min="0" max="20"></td><td id="Francais-moy" class="moy-matiere" style="display:none;">-</td></tr>
-      <tr><td>Anglais</td><td><input id="Anglais-d1" type="number" min="0" max="20"></td><td><input id="Anglais-d2" type="number" min="0" max="20"></td><td><input id="Anglais-d3" type="number" min="0" max="20"></td><td><input id="Anglais-d4" type="number" min="0" max="20"></td><td id="Anglais-moy" class="moy-matiere" style="display:none;">-</td></tr>
-      <tr><td>Histoire-Géo</td><td><input id="Histoire-d1" type="number" min="0" max="20"></td><td><input id="Histoire-d2" type="number" min="0" max="20"></td><td><input id="Histoire-d3" type="number" min="0" max="20"></td><td><input id="Histoire-d4" type="number" min="0" max="20"></td><td id="Histoire-moy" class="moy-matiere" style="display:none;">-</td></tr>
-      <tr><td>Physique-Chimie</td><td><input id="Physique-d1" type="number" min="0" max="20"></td><td><input id="Physique-d2" type="number" min="0" max="20"></td><td><input id="Physique-d3" type="number" min="0" max="20"></td><td><input id="Physique-d4" type="number" min="0" max="20"></td><td id="Physique-moy" class="moy-matiere" style="display:none;">-</td></tr>
-      <tr><td>SVT</td><td><input id="SVT-d1" type="number" min="0" max="20"></td><td><input id="SVT-d2" type="number" min="0" max="20"></td><td><input id="SVT-d3" type="number" min="0" max="20"></td><td><input id="SVT-d4" type="number" min="0" max="20"></td><td id="SVT-moy" class="moy-matiere" style="display:none;">-</td></tr>
+      <tr><th>Matière</th><th>Devoir 1</th><th>Devoir 2</th><th>Devoir 3</th><th>Devoir 4</th><th style="display:none">Moyenne</th></tr>
+      <tr><td>Maths</td><td><input id="Maths-d1" type="number" min="0" max="20"></td><td><input id="Maths-d2" type="number" min="0" max="20"></td><td><input id="Maths-d3" type="number" min="0" max="20"></td><td><input id="Maths-d4" type="number" min="0" max="20"></td><td id="Maths-moy" class="moy-matiere" style="display:none">-</td></tr>
+      <tr><td>Français</td><td><input id="Francais-d1" type="number" min="0" max="20"></td><td><input id="Francais-d2" type="number" min="0" max="20"></td><td><input id="Francais-d3" type="number" min="0" max="20"></td><td><input id="Francais-d4" type="number" min="0" max="20"></td><td id="Francais-moy" class="moy-matiere" style="display:none">-</td></tr>
+      <tr><td>Anglais</td><td><input id="Anglais-d1" type="number" min="0" max="20"></td><td><input id="Anglais-d2" type="number" min="0" max="20"></td><td><input id="Anglais-d3" type="number" min="0" max="20"></td><td><input id="Anglais-d4" type="number" min="0" max="20"></td><td id="Anglais-moy" class="moy-matiere" style="display:none">-</td></tr>
+      <tr><td>Histoire-Géo</td><td><input id="Histoire-d1" type="number" min="0" max="20"></td><td><input id="Histoire-d2" type="number" min="0" max="20"></td><td><input id="Histoire-d3" type="number" min="0" max="20"></td><td><input id="Histoire-d4" type="number" min="0" max="20"></td><td id="Histoire-moy" class="moy-matiere" style="display:none">-</td></tr>
+      <tr><td>Physique-Chimie</td><td><input id="Physique-d1" type="number" min="0" max="20"></td><td><input id="Physique-d2" type="number" min="0" max="20"></td><td><input id="Physique-d3" type="number" min="0" max="20"></td><td><input id="Physique-d4" type="number" min="0" max="20"></td><td id="Physique-moy" class="moy-matiere" style="display:none">-</td></tr>
+      <tr><td>SVT</td><td><input id="SVT-d1" type="number" min="0" max="20"></td><td><input id="SVT-d2" type="number" min="0" max="20"></td><td><input id="SVT-d3" type="number" min="0" max="20"></td><td><input id="SVT-d4" type="number" min="0" max="20"></td><td id="SVT-moy" class="moy-matiere" style="display:none">-</td></tr>
     </table>
-
     <hr>
-    <h3>💰 Paiement Mensualité</h3>
-    <label>Mois :</label>
-    <select id="mois-paiement">
-      <option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option>
-    </select>
-    <br><br>
-    <label>Montant :</label>
-    <input type="number" id="montant-paiement" value="10000">
-    <br><br>
-    <button onclick="marquerPaiement(true)" style="background:green;color:white;padding:10px;">✅ Marquer comme PAYÉ</button>
-    <button onclick="marquerPaiement(false)" style="background:red;color:white;padding:10px;">❌ Marquer comme NON PAYÉ</button>
-    <p id="statut-paiement"></p>
-    <hr>
-    <p style="display:none;"><b>Moyenne Générale : <span id="moyenne">...</span> / 20</b></p>
-    <p style="text-align:center;">
+    <div id="zone-paiement">
+      <h3>💰 Paiement Mensualité</h3>
+      <label>Mois :</label>
+      <select id="mois-paiement"><option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option></select><br><br>
+      <label>Montant :</label><input type="number" id="montant-paiement" value="10000"><br><br>
+      <button onclick="marquerPaiement(true)" style="background:green">✅ Marquer comme PAYÉ</button>
+      <button onclick="marquerPaiement(false)" style="background:red">❌ Marquer comme NON PAYÉ</button>
+      <p id="statut-paiement"></p>
+      <hr>
+    </div>
+    <p style="display:none"><b>Moyenne Générale : <span id="moyenne">...</span> / 20</b></p>
+    <p style="text-align:center" id="zone-boutons">
       <button onclick="sauvegarderNotes()">💾 Enregistrer les notes</button>
       <button onclick="window.print()">🖨️ Imprimer</button>
     </p>
+    <p style="text-align:center" id="texte-parent" hidden>👨‍👩‍👧 Lecture seule - Seul l'école peut modifier les notes</p>
   </div>
-  <script src="note.js"></script>
-  <script>
-// FIX : Le mois ne retourne plus à Septembre après F5
-// On prend le mois mémorisé, sinon le mois en cours = Décembre
-const moisActuel = new Date().toLocaleString('fr-FR', {month:'long'});
-const moisDefaut = moisActuel.charAt(0).toUpperCase() + moisActuel.slice(1); // Décembre
+</div>
 
+<script src="eleves.js"></script>
+<script>
+// ===== SÉCURITÉ : QUI REGARDE ? =====
+let params = new URLSearchParams(location.search);
+let matriculeURL = params.get("matricule") || "";
+let codeURL = params.get("code") || "";
+let modeURL = params.get("mode") || ""; // "prof" si vient du tableau
+
+let eleveTrouve = null;
+async function verifierAcces(){
+  // Charger l'élève depuis eleves.json (vrai code)
+  try{
+    let r = await fetch('eleves.json?v=' + Date.now());
+    if(r.ok){
+      let data = await r.json();
+      if(Array.isArray(data)) eleveTrouve = data.find(e => String(e.matricule) === String(matriculeURL));
+    }
+  }catch(e){}
+  if(!eleveTrouve && typeof ELEVES !== "undefined") eleveTrouve = ELEVES[matriculeURL];
+  if(!eleveTrouve){
+    try{
+      let list = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
+      eleveTrouve = list.find(e => String(e.matricule) === String(matriculeURL));
+    }catch(e){}
+  }
+  if(!eleveTrouve){ document.getElementById("verrou").style.display="block"; document.getElementById("verrou-nom").textContent="Élève introuvable"; return; }
+
+  // 1. MODE PROF : vient du tableau, pas besoin de code
+  if(modeURL === "prof"){
+    ouvrir(true);
+    return;
+  }
+  // 2. MODE PARENT : code dans le lien, déjà vérifié dans parent.html
+  if(codeURL && String(codeURL) === String(eleveTrouve.code)){
+    ouvrir(false);
+    return;
+  }
+  // 3. SINON : on demande le code, on ne montre rien
+  document.getElementById("verrou").style.display = "block";
+  document.getElementById("verrou-nom").textContent = "Notes de " + eleveTrouve.nom + " - Entrez le code parent";
+}
+function deverrouiller(){
+  let saisie = document.getElementById("code-verrou").value.trim();
+  if(String(saisie) === String(eleveTrouve.code)){ ouvrir(false); }
+  else document.getElementById("verrou-erreur").style.display = "block";
+}
+function ouvrir(estProf){
+  document.getElementById("verrou").style.display = "none";
+  document.getElementById("contenu-principal").style.display = "block";
+  if(!estProf){
+    // PARENT : lecture seule, pas de modification, pas de paiement
+    document.getElementById("zone-paiement").style.display = "none";
+    document.getElementById("zone-boutons").style.display = "none";
+    document.getElementById("texte-parent").hidden = false;
+    document.getElementById("carte-notes").classList.add("lecture-seule");
+    document.querySelectorAll("#carte-notes input").forEach(i => i.disabled = true);
+  }
+}
+verifierAcces();
+</script>
+<script src="note.js"></script>
+<script>
+const moisActuel = new Date().toLocaleString('fr-FR',{month:'long'});
+const moisDefaut = moisActuel.charAt(0).toUpperCase() + moisActuel.slice(1);
 const selectMois = document.getElementById("mois-paiement");
-if (selectMois) {
+if(selectMois){
   const moisSauve = localStorage.getItem("mois_selectionne") || moisDefaut;
   selectMois.value = moisSauve;
-  // Quand tu changes de mois, on le mémorise
-  selectMois.addEventListener("change", function(){
-    localStorage.setItem("mois_selectionne", this.value);
-  });
+  selectMois.addEventListener("change", function(){ localStorage.setItem("mois_selectionne", this.value); });
 }
 </script>
 </body>

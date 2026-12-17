@@ -19,149 +19,95 @@
   .ok{background:#dcfce7;color:#166534}
   .non{background:#fee2e2;color:#991b1b}
   .partiel{background:#fef9c3;color:#854d0e}
-  h3{margin-top:25px;color:#1e3a8a;border-left:4px solid #1e3a8a;padding-left:10px}
-  table{width:100%;border-collapse:collapse;margin-top:10px}
-  th,td{padding:10px;border:1px solid #e2e8f0;text-align:left;font-size:14px}
-  th{background:#f8fafc}
-  .introuvable{text-align:center;padding:40px 20px}
-  .introuvable h2{color:#dc2626}
   .btn{display:block;text-align:center;background:#1e3a8a;color:white;text-decoration:none;padding:13px;border-radius:10px;font-weight:700;margin-top:20px}
+  .btn-vert{background:#059669}
   .petit{text-align:center;color:#64748b;font-size:13px;margin-top:10px}
 </style>
 </head>
 <body>
-
-<div class="carte" id="contenu">
-  <div style="padding:30px;text-align:center">Chargement...</div>
-</div>
+<div class="carte" id="contenu"><div style="padding:30px;text-align:center">Chargement...</div></div>
 <p class="petit" id="source">Source : ...</p>
-
 <script src="eleves.js"></script>
 <script>
-// ===== DONNÉES SECOURS (si eleves.js ne charge pas) =====
-const ELEVES_SECOURS = {
-  "2026-001": { nom:"Karim Diallo", classe:"Terminale A", code:"KP-2026-001", paiement:{total:75000,paye:75000,reste:0}, notes:{Francais:15,Maths:14} }
-};
-
-// ===== ELEVES.JSON (celui que le tableau exporte) =====
 let ELEVES_JSON = {};
-
 async function chargerElevesJson(){
   try{
     const r = await fetch('eleves.json?v=' + Date.now());
     if(!r.ok) return;
     const data = await r.json();
-    if(Array.isArray(data)){
-      data.forEach(e => { if(e.matricule) ELEVES_JSON[String(e.matricule)] = normaliser(e); });
-    } else if(data && typeof data === "object"){
-      for(let k in data) ELEVES_JSON[String(k)] = normaliser(data[k]);
-    }
+    if(Array.isArray(data)) data.forEach(e=>{ if(e.matricule) ELEVES_JSON[String(e.matricule)] = normaliser(e); });
     afficherEleve();
   }catch(e){}
 }
-
-// ===== NORMALISER LE FORMAT TABLEAU -> FORMAT GARDIEN =====
 function normaliser(e){
   let c = {...e};
-  if(!c.paiement){
-    if(c.paye === true) c.paiement = {total:75000,paye:75000,reste:0};
-    else if(c.paye === false) c.paiement = {total:75000,paye:0,reste:75000};
-    else if(c.montantPaye != null) c.paiement = {total:75000,paye:c.montantPaye,reste:75000-c.montantPaye};
-    else c.paiement = {total:75000,paye:0,reste:75000};
-  }
-  if(!c.code && c.codeParent) c.code = c.codeParent;
+  // --- PAIEMENT : jamais undefined ---
+  let total = 75000;
+  let paye = 0;
+  if(c.paiement && typeof c.paiement === "object"){
+    total = Number(c.paiement.total ?? 75000);
+    paye = Number(c.paiement.paye ?? 0);
+  } else if(c.paye === true) paye = 75000;
+  else if(typeof c.montantPaye === "number") paye = c.montantPaye;
+  else if(typeof c.paye === "number") paye = c.paye;
+  c.paiement = {total: total, paye: paye, reste: total - paye};
   return c;
 }
-
-// ===== BASE UNIQUE : eleves.js + secours + eleves.json + tableau local =====
 function getBase(){
   let base = {};
-  // 1. eleves.js GitHub
-  if(typeof ELEVES !== "undefined"){
-    for(let k in ELEVES) base[String(k)] = normaliser(ELEVES[k]);
-  }
-  // 2. Secours
-  for(let k in ELEVES_SECOURS) base[String(k)] = normaliser(ELEVES_SECOURS[k]);
-  // 3. eleves.json (31 élèves exportés par le tableau)
+  if(typeof ELEVES !== "undefined") for(let k in ELEVES) base[String(k)] = normaliser(ELEVES[k]);
   for(let k in ELEVES_JSON) base[String(k)] = ELEVES_JSON[k];
-  // 4. Tableau sur ce PC (localStorage "eleves")
   try{
     let list = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
-    if(Array.isArray(list)){
-      list.forEach(e => { if(e.matricule) base[String(e.matricule)] = normaliser(e); });
-    }
+    if(Array.isArray(list)) list.forEach(e=>{ if(e.matricule) base[String(e.matricule)] = normaliser(e); });
   }catch(e){}
   return base;
 }
-
-function getMatricule(){
-  const p = new URLSearchParams(location.search);
-  return (p.get("matricule") || "").trim();
-}
-
+function getMatricule(){ return (new URLSearchParams(location.search).get("matricule") || "").trim(); }
 function afficherEleve(){
   const mat = getMatricule();
   const base = getBase();
   const box = document.getElementById("contenu");
   const src = document.getElementById("source");
-
   if(!mat){
-    box.innerHTML = `<div class="introuvable"><h2>⚠️ Aucun matricule</h2><p>Ouvrez via le tableau.</p></div>`;
+    box.innerHTML = `<div style="text-align:center;padding:40px"><h2>⚠️ Aucun matricule</h2><p>Scannez la carte de l'élève.</p><button class="btn" onclick="retourGardien()" style="border:none;width:100%;cursor:pointer">⬅ Fermer</button></div>`;
     return;
   }
-
-  const e = base[mat] || base[String(mat)];
-
+  const e = base[mat];
   if(!e){
-    box.innerHTML = `<div class="introuvable">
-      <h2>❌ Introuvable</h2>
-      <p>Matricule <b>${mat}</b> non trouvé.</p>
-      <p style="color:#666;font-size:14px">Vérifiez que le tableau a fait<br><b>Exporter les élèves</b><br>et que GitHub Pages a mis à jour (attendez 1 min).</p>
-      <a class="btn" href="tableau.html">⬅ Retour au tableau</a>
-    </div>`;
-    src.textContent = "Base : " + Object.keys(base).length + " élèves chargés";
+    box.innerHTML = `<div style="text-align:center;padding:40px"><h2>❌ Introuvable</h2><p>Matricule <b>${mat}</b> non trouvé.</p><button class="btn" onclick="retourGardien()" style="border:none;width:100%;cursor:pointer">⬅ Fermer</button></div>`;
+    src.textContent = "Base : " + Object.keys(base).length + " élèves";
     return;
   }
+  const p = e.paiement;
+  let badge="", badgeClass="";
+  if(p.reste <= 0){ badge="✅ PAYÉ"; badgeClass="ok"; }
+  else if(p.paye > 0){ badge="⚠️ PARTIEL - Reste "+p.reste+" F"; badgeClass="partiel"; }
+  else { badge="❌ NON PAYÉ - Reste "+p.reste+" F"; badgeClass="non"; }
 
-  const p = e.paiement || {total:75000,paye:0,reste:75000};
-  let badge = "", badgeClass = "";
-  if(p.reste <= 0){ badge = "✅ PAYÉ"; badgeClass = "ok"; }
-  else if(p.paye > 0){ badge = "⚠️ PARTIEL - Reste " + p.reste + " F"; badgeClass = "partiel"; }
-  else { badge = "❌ NON PAYÉ - Reste " + p.reste + " F"; badgeClass = "non"; }
-
-  let notesHtml = "";
-  if(e.notes && Object.keys(e.notes).length > 0){
-    let lignes = "";
-    for(let m in e.notes){
-      lignes += `<tr><td>${m}</td><td><b>${e.notes[m]} / 20</b></td></tr>`;
-    }
-    notesHtml = `<h3>📚 Notes</h3><table><tr><th>Matière</th><th>Note</th></tr>${lignes}</table>`;
-  } else {
-    notesHtml = `<h3>📚 Notes</h3><p style="color:#64748b">Pas encore de notes.</p>`;
-  }
-
+  // GARDIEN : PAS de code parent, PAS de notes, PAS de lien tableau
   box.innerHTML = `
-    <div class="haut">
-      <h1>🎓 ${e.nom || "Élève"}</h1>
-      <p>${e.classe || ""} • ${mat}</p>
-    </div>
+    <div class="haut"><h1>🎓 ${e.nom}</h1><p>${e.classe} • ${mat}</p></div>
     <div class="corps">
-      <div class="ligne"><b>Nom</b><span>${e.nom || "-"}</span></div>
+      <div class="ligne"><b>Nom</b><span>${e.nom}</span></div>
       <div class="ligne"><b>Matricule</b><span>${mat}</span></div>
-      <div class="ligne"><b>Classe</b><span>${e.classe || "-"}</span></div>
-      <div class="ligne"><b>Code Parent</b><span>${e.code || "-"}</span></div>
+      <div class="ligne"><b>Classe</b><span>${e.classe}</span></div>
       <div class="ligne"><b>Paiement</b><span><span class="badge ${badgeClass}">${badge}</span></span></div>
       <div class="ligne"><b>Total</b><span>${p.total} F</span></div>
       <div class="ligne"><b>Payé</b><span>${p.paye} F</span></div>
       <div class="ligne"><b>Reste</b><span>${p.reste} F</span></div>
-      ${notesHtml}
-      <a class="btn" href="tableau.html">⬅ Retour au tableau</a>
-    </div>
-  `;
-  src.textContent = "Base : " + Object.keys(base).length + " élèves • eleves.js + eleves.json + tableau";
+      <hr style="margin:20px 0;border:none;border-top:1px solid #eee">
+      <p style="text-align:center;color:#64748b;font-size:14px;margin:0">Vous êtes parent ?</p>
+      <a class="btn btn-vert" href="parent.html?matricule=${mat}">👨‍👩‍👧 Voir les notes avec le code parent</a>
+      <button class="btn" onclick="retourGardien()" style="border:none;width:100%;cursor:pointer">⬅ Fermer</button>
+    </div>`;
+  src.textContent = "Base : " + Object.keys(base).length + " élèves";
 }
-
-// Lancement
+function retourGardien(){
+  if(window.parent && window.parent !== window){ try{ window.parent.fermerFenetre(); return; }catch(e){} }
+  if(window.history.length > 1) window.history.back();
+  else window.location.href = "https://www.google.com";
+}
 afficherEleve();
 chargerElevesJson();
 </script>
