@@ -383,7 +383,7 @@ function voirCarte(index) {
 
 function voirNotes(index) {
   let eleve = eleves[index];
-  ouvrirDansTerminal("note.html?matricule=" + eleve.matricule, "📚 Notes - " + eleve.nom);
+ ouvrirDansTerminal("note.html?matricule=" + eleve.matricule + "&mode=prof", "Notes - " + eleve.nom);
 }
 
 // ===== 6. EXPORT / IMPORT =====

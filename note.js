@@ -92,7 +92,8 @@ function remplirChamps(){
   let matEl = document.getElementById("matricule-eleve");
   if(matEl) matEl.textContent = eleve.matricule;
   let codeEl = document.getElementById("code-secret");
-  if(codeEl) codeEl.value = eleve.code || "";
+  if(codeEl) codeEl.value = eleve.code || "1234";
+if(!eleve.code) eleve.code = "1234";
   matieres.forEach(function(m){
     let n = (eleve.notes && eleve.notes[m]) || {};
     // Si notes[m] est un chiffre (ancien format), on le met en d1

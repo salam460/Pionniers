@@ -99,7 +99,8 @@ async function verifierAcces(){
     return;
   }
   // 2. MODE PARENT : code dans le lien, déjà vérifié dans parent.html
-  if(codeURL && String(codeURL) === String(eleveTrouve.code)){
+  let vraiCode = eleveTrouve.code || "1234";
+if(codeURL && String(codeURL) === String(vraiCode)){
     ouvrir(false);
     return;
   }
@@ -109,7 +110,8 @@ async function verifierAcces(){
 }
 function deverrouiller(){
   let saisie = document.getElementById("code-verrou").value.trim();
-  if(String(saisie) === String(eleveTrouve.code)){ ouvrir(false); }
+  let vraiCode2 = eleveTrouve.code || "1234";
+if(String(saisie) === String(vraiCode2)){ ouvrir(false); }
   else document.getElementById("verrou-erreur").style.display = "block";
 }
 function ouvrir(estProf){
