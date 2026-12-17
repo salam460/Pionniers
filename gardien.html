@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gardien - Les Pionniers</title>
 <style>
-body{font-family:Arial;text-align:center;padding:15px;background:#0f172a;color:white}
-.carte{background:white;color:black;padding:20px;border-radius:20px;max-width:420px;margin:auto}
-.autorise{background:#16a34a;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
-.bloque{background:#dc2626;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
-.orange{background:#f59e0b;color:white;padding:20px;border-radius:15px;font-size:26px;font-weight:bold;margin-top:15px}
-input{padding:12px;font-size:18px;width:80%;margin:5px;border-radius:10px;border:1px solid #ccc;text-align:center}
-button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:none;border-radius:10px;margin-top:10px}
-.photo{width:120px;height:120px;border-radius:50%;background:#e2e8f0;margin:auto;font-size:60px;line-height:120px;overflow:hidden}
-.photo img{width:100%;height:100%;object-fit:cover}
-.separateur{border-top:2px dashed #cbd5e1;margin:20px 0;padding-top:15px}
-table{width:100%;border-collapse:collapse;margin-top:10px}
-th,td{border:1px solid #e2e8f0;padding:8px;text-align:left}
-th{background:#1e3a8a;color:white}
+  body{font-family:Arial;text-align:center;padding:15px;background:#0f172a;color:white}
+  .carte{background:white;color:black;padding:20px;border-radius:20px;max-width:420px;margin:auto}
+  .autorise{background:#16a34a;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
+  .bloque{background:#dc2626;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
+  .orange{background:#f59e0b;color:white;padding:20px;border-radius:15px;font-size:26px;font-weight:bold;margin-top:15px}
+  input{padding:12px;font-size:18px;width:80%;margin:5px;border-radius:10px;border:1px solid #ccc;text-align:center}
+  button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:none;border-radius:10px;margin-top:10px;cursor:pointer}
+  .photo{width:120px;height:120px;border-radius:50%;background:#e2e8f0;margin:auto;font-size:60px;line-height:120px;overflow:hidden}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  .separateur{border-top:2px dashed #cbd5e1;margin:20px 0;padding-top:15px}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{border:1px solid #e2e8f0;padding:8px;text-align:left}
+  th{background:#1e3a8a;color:white}
 </style>
 </head>
 <body>
@@ -30,72 +30,87 @@ th{background:#1e3a8a;color:white}
   <button onclick="verifier()">VÉRIFIER</button>
 </div>
 
- <script src="eleves.js"></script>
-
+<script src="eleves.js"></script>
 <script>
+// ===== SECOURS SI eleves.js NE CHARGE PAS =====
 const ELEVES_SECOURS = {
-  "2026-031": { nom: "KARIM SALAM", classe: "2nde A", code: "2580", photo: "photo-karim.jpg", notes: { "Maths": [16,14], "PC": [15,18] }, paiement: { total: 75000, paye: 50000, reste: 25000 } }
+  "2026-031": {
+    nom: "KARIM SALAM", classe: "2nde A", code: "2580", photo: "photo-karim.jpg",
+    notes: { "Maths": [16,16,16,16], "Français": [12,13,18,12], "Anglais": [20,12,11], "Histoire-Géo": [13,13,14], "Physique-Chimie": [12,12,18,12], "SVT": [12,18] },
+    paiement: { total: 75000, paye: 75000, reste: 0 }
+  }
 };
 
+function getBase(){
+  if(typeof ELEVES !== "undefined") return ELEVES;
+  return ELEVES_SECOURS;
+}
+
+// ===== BOUTON VÉRIFIER =====
 function verifier(){
   const m = document.getElementById("matriculeInput").value.trim();
-  if(m) window.location.href = "gardien.html?matricule=" + m;
+  if(!m) return;
+  afficherEleve(m);
 }
 
-async function chargerEleves(){
-  // 1. Priorité à eleves.js
-  if(typeof ELEVES !== "undefined") return ELEVES;
-  // 2. Sinon essaie eleves.json
-  try{
-    const res = await fetch("eleves.json?v=" + Date.now());
-    if(!res.ok) throw new Error("pas de fichier");
-    const liste = await res.json();
-    const obj = {};
-    liste.forEach(e => obj[String(e.matricule)] = e);
-    return obj;
-  }catch(e){ return ELEVES_SECOURS; }
-}
-
-async function demarrer(){
+// ===== LANCEMENT AUTO SI ?matricule= DANS L'ADRESSE =====
+function demarrer(){
   const params = new URLSearchParams(window.location.search);
   const matricule = params.get("matricule");
   if(!matricule) return;
   document.getElementById("matriculeInput").value = matricule;
-  const ELEVES = await chargerEleves();
-  const eleve = ELEVES[String(matricule)];
+  afficherEleve(matricule);
+}
+
+// ===== AFFICHAGE =====
+function afficherEleve(matricule){
+  const BASE = getBase();
+  const eleve = BASE[String(matricule)];
+  const zone = document.getElementById("resultat");
+
   if(!eleve){
-    document.getElementById("resultat").innerHTML = "<h3>Élève introuvable</h3><p>" + matricule + "</p><button onclick='location.href=\"gardien.html\"'>Retour</button>";
+    zone.innerHTML = "<h3>Élève introuvable</h3><p>" + matricule + "</p><button onclick='location.href=\"gardien.html\"'>Retour</button>";
     return;
   }
+
   window._eleve = eleve;
   window._matricule = matricule;
 
-  // ===== HAUT : GARDIEN - AUTORISATION =====
+  // --- Statut paiement ---
   let statutHtml = "", paiementTxt = "", detailPaiement = "";
   if(eleve.paiement && typeof eleve.paiement === "object"){
     const reste = eleve.paiement.reste || 0;
-    if(reste === 0){ statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>'; paiementTxt = "Payé ✅"; }
-    else { statutHtml = '<div class="bloque">❌ NON AUTORISÉ<br><small>Reste ' + reste + ' F</small></div>'; paiementTxt = "Non Payé ❌ - Reste " + reste + " F"; }
+    if(reste === 0){
+      statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>';
+      paiementTxt = "Payé ✅";
+    } else {
+      statutHtml = '<div class="bloque">❌ NON AUTORISÉ<br><small>Reste ' + reste + ' F</small></div>';
+      paiementTxt = "Non Payé ❌ - Reste " + reste + " F";
+    }
     detailPaiement = "Total " + (eleve.paiement.total||"-") + " F - Payé " + (eleve.paiement.paye||0) + " F - Reste " + reste + " F";
   } else if(eleve.paye === true){
-    statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>'; paiementTxt = "Payé ✅"; detailPaiement = "Payé";
+    statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>';
+    paiementTxt = "Payé ✅"; detailPaiement = "Payé";
   } else if(eleve.paye === false){
-    statutHtml = '<div class="bloque">❌ NON AUTORISÉ<br><small>Non payé</small></div>'; paiementTxt = "Non Payé ❌"; detailPaiement = "Non payé";
+    statutHtml = '<div class="bloque">❌ NON AUTORISÉ<br><small>Non payé</small></div>';
+    paiementTxt = "Non Payé ❌"; detailPaiement = "Non payé";
   } else {
-    statutHtml = '<div class="orange">⚠️ PAIEMENT NON RENSEIGNÉ</div>'; paiementTxt = "Non renseigné"; detailPaiement = "Pas d'info paiement";
+    statutHtml = '<div class="orange">⚠️ PAIEMENT NON RENSEIGNÉ</div>';
+    paiementTxt = "Non renseigné"; detailPaiement = "Pas d'info paiement";
   }
 
-  const photoHtml = eleve.photo ? '<div class="photo"><img src="'+eleve.photo+'" onerror="this.style.display=\'none\'"></div>' : '<div class="photo">👤</div>';
+  const photoHtml = eleve.photo
+    ? '<div class="photo"><img src="'+eleve.photo+'" onerror="this.style.display=\'none\'"></div>'
+    : '<div class="photo">👤</div>';
 
-  document.getElementById("resultat").innerHTML = `
+  zone.innerHTML = `
     ${photoHtml}
     <h2>${eleve.nom}</h2>
-    <p><b>${eleve.classe}</b> - ${eleve.matricule}</p>
+    <p><b>${eleve.classe}</b> - ${matricule}</p>
     <p>${detailPaiement}</p>
     <p>Paiement : <b>${paiementTxt}</b></p>
     ${statutHtml}
 
-    <!-- ===== BAS : PARENT - CODE POUR NOTES ===== -->
     <div class="separateur">
       <h3>👨‍👩‍👧 Espace Parent</h3>
       <p style="color:#64748b">Entrez le code parent pour voir les notes</p>
@@ -108,6 +123,7 @@ async function demarrer(){
   `;
 }
 
+// ===== CODE PARENT -> NOTES =====
 function verifierCode(){
   const codeTape = document.getElementById("codeInput").value.trim();
   const eleve = window._eleve;
@@ -121,10 +137,8 @@ function verifierCode(){
     let val = notes[m];
     let texte = "";
     if(Array.isArray(val)){
-      // Ancien format : [16,14]
       texte = val.join(" - ");
     } else if(val && typeof val === "object"){
-      // Nouveau format note.js : { d1:16, d2:16, d3:16, d4:16 }
       texte = Object.values(val).filter(v => v !== "" && v != null).join(" - ");
     } else {
       texte = val;
@@ -140,6 +154,9 @@ function verifierCode(){
   document.getElementById("msg-code").textContent = "✅ Code correct";
   document.getElementById("msg-code").style.color = "#16a34a";
 }
+
+// ===== LANCEMENT =====
+demarrer();
 </script>
 </body>
 </html>
