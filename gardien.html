@@ -5,158 +5,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gardien - Les Pionniers</title>
 <style>
-  body{font-family:Arial;text-align:center;padding:15px;background:#0f172a;color:white}
-  .carte{background:white;color:black;padding:20px;border-radius:20px;max-width:420px;margin:auto}
-  .autorise{background:#16a34a;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
-  .bloque{background:#dc2626;color:white;padding:20px;border-radius:15px;font-size:32px;font-weight:bold;margin-top:15px}
-  .orange{background:#f59e0b;color:white;padding:20px;border-radius:15px;font-size:26px;font-weight:bold;margin-top:15px}
-  input{padding:12px;font-size:18px;width:80%;margin:5px;border-radius:10px;border:1px solid #ccc;text-align:center}
-  button{padding:12px 20px;font-size:18px;background:#2563eb;color:white;border:none;border-radius:10px;margin-top:10px;cursor:pointer}
-  .photo{width:120px;height:120px;border-radius:50%;background:#e2e8f0;margin:auto;font-size:60px;line-height:120px;overflow:hidden}
-  .photo img{width:100%;height:100%;object-fit:cover}
-  .separateur{border-top:2px dashed #cbd5e1;margin:20px 0;padding-top:15px}
+  *{box-sizing:border-box}
+  body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:15px}
+  .carte{max-width:600px;margin:0 auto;background:white;border-radius:14px;overflow:hidden;box-shadow:0 5px 20px rgba(0,0,0,.1)}
+  .haut{background:#1e3a8a;color:white;padding:20px;text-align:center}
+  .haut h1{margin:0;font-size:22px}
+  .haut p{margin:5px 0 0;opacity:.9}
+  .corps{padding:20px}
+  .ligne{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
+  .ligne b{color:#1e293b}
+  .ligne span{color:#334155}
+  .badge{display:inline-block;padding:5px 12px;border-radius:20px;font-weight:700;font-size:13px}
+  .ok{background:#dcfce7;color:#166534}
+  .non{background:#fee2e2;color:#991b1b}
+  .partiel{background:#fef9c3;color:#854d0e}
+  h3{margin-top:25px;color:#1e3a8a;border-left:4px solid #1e3a8a;padding-left:10px}
   table{width:100%;border-collapse:collapse;margin-top:10px}
-  th,td{border:1px solid #e2e8f0;padding:8px;text-align:left}
-  th{background:#1e3a8a;color:white}
+  th,td{padding:10px;border:1px solid #e2e8f0;text-align:left;font-size:14px}
+  th{background:#f8fafc}
+  .introuvable{text-align:center;padding:40px 20px}
+  .introuvable h2{color:#dc2626}
+  .btn{display:block;text-align:center;background:#1e3a8a;color:white;text-decoration:none;padding:13px;border-radius:10px;font-weight:700;margin-top:20px}
+  .petit{text-align:center;color:#64748b;font-size:13px;margin-top:10px}
 </style>
 </head>
 <body>
-<h2>🛡️ GARDIEN - LES PIONNIERS</h2>
-<p>Scanne la carte ou tape le matricule</p>
 
-<div class="carte" id="resultat">
-  <input id="matriculeInput" placeholder="Ex: 2026-031">
-  <br>
-  <button onclick="verifier()">VÉRIFIER</button>
+<div class="carte" id="contenu">
+  <div style="padding:30px;text-align:center">Chargement...</div>
 </div>
+<p class="petit" id="source">Source : ...</p>
 
 <script src="eleves.js"></script>
 <script>
-// ===== SECOURS SI eleves.js NE CHARGE PAS =====
+// ===== DONNÉES SECOURS (si eleves.js ne charge pas) =====
 const ELEVES_SECOURS = {
-  "2026-031": {
-    nom: "KARIM SALAM", classe: "2nde A", code: "2580", photo: "photo-karim.jpg",
-    notes: { "Maths": [16,16,16,16], "Français": [12,13,18,12], "Anglais": [20,12,11], "Histoire-Géo": [13,13,14], "Physique-Chimie": [12,12,18,12], "SVT": [12,18] },
-    paiement: { total: 75000, paye: 75000, reste: 0 }
-  }
+  "2026-001": { nom:"Karim Diallo", classe:"Terminale A", code:"KP-2026-001", paiement:{total:75000,paye:75000,reste:0}, notes:{Francais:15,Maths:14} }
 };
 
+// ===== ELEVES.JSON (celui que le tableau exporte) =====
+let ELEVES_JSON = {};
+
+async function chargerElevesJson(){
+  try{
+    const r = await fetch('eleves.json?v=' + Date.now());
+    if(!r.ok) return;
+    const data = await r.json();
+    if(Array.isArray(data)){
+      data.forEach(e => { if(e.matricule) ELEVES_JSON[String(e.matricule)] = normaliser(e); });
+    } else if(data && typeof data === "object"){
+      for(let k in data) ELEVES_JSON[String(k)] = normaliser(data[k]);
+    }
+    afficherEleve();
+  }catch(e){}
+}
+
+// ===== NORMALISER LE FORMAT TABLEAU -> FORMAT GARDIEN =====
+function normaliser(e){
+  let c = {...e};
+  if(!c.paiement){
+    if(c.paye === true) c.paiement = {total:75000,paye:75000,reste:0};
+    else if(c.paye === false) c.paiement = {total:75000,paye:0,reste:75000};
+    else if(c.montantPaye != null) c.paiement = {total:75000,paye:c.montantPaye,reste:75000-c.montantPaye};
+    else c.paiement = {total:75000,paye:0,reste:75000};
+  }
+  if(!c.code && c.codeParent) c.code = c.codeParent;
+  return c;
+}
+
+// ===== BASE UNIQUE : eleves.js + secours + eleves.json + tableau local =====
 function getBase(){
-  if(typeof ELEVES !== "undefined") return ELEVES;
-  return ELEVES_SECOURS;
+  let base = {};
+  // 1. eleves.js GitHub
+  if(typeof ELEVES !== "undefined"){
+    for(let k in ELEVES) base[String(k)] = normaliser(ELEVES[k]);
+  }
+  // 2. Secours
+  for(let k in ELEVES_SECOURS) base[String(k)] = normaliser(ELEVES_SECOURS[k]);
+  // 3. eleves.json (31 élèves exportés par le tableau)
+  for(let k in ELEVES_JSON) base[String(k)] = ELEVES_JSON[k];
+  // 4. Tableau sur ce PC (localStorage "eleves")
+  try{
+    let list = JSON.parse(localStorage.getItem("eleves") || "[]");
+    if(Array.isArray(list)){
+      list.forEach(e => { if(e.matricule) base[String(e.matricule)] = normaliser(e); });
+    }
+  }catch(e){}
+  return base;
 }
 
-// ===== BOUTON VÉRIFIER =====
-function verifier(){
-  const m = document.getElementById("matriculeInput").value.trim();
-  if(!m) return;
-  afficherEleve(m);
+function getMatricule(){
+  const p = new URLSearchParams(location.search);
+  return (p.get("matricule") || "").trim();
 }
 
-// ===== LANCEMENT AUTO SI ?matricule= DANS L'ADRESSE =====
-function demarrer(){
-  const params = new URLSearchParams(window.location.search);
-  const matricule = params.get("matricule");
-  if(!matricule) return;
-  document.getElementById("matriculeInput").value = matricule;
-  afficherEleve(matricule);
-}
+function afficherEleve(){
+  const mat = getMatricule();
+  const base = getBase();
+  const box = document.getElementById("contenu");
+  const src = document.getElementById("source");
 
-// ===== AFFICHAGE =====
-function afficherEleve(matricule){
-  const BASE = getBase();
-  const eleve = BASE[String(matricule)];
-  const zone = document.getElementById("resultat");
-
-  if(!eleve){
-    zone.innerHTML = "<h3>Élève introuvable</h3><p>" + matricule + "</p><button onclick='location.href=\"gardien.html\"'>Retour</button>";
+  if(!mat){
+    box.innerHTML = `<div class="introuvable"><h2>⚠️ Aucun matricule</h2><p>Ouvrez via le tableau.</p></div>`;
     return;
   }
 
-  window._eleve = eleve;
-  window._matricule = matricule;
+  const e = base[mat] || base[String(mat)];
 
-  // --- Statut paiement ---
-  let statutHtml = "", paiementTxt = "", detailPaiement = "";
-  if(eleve.paiement && typeof eleve.paiement === "object"){
-    const reste = eleve.paiement.reste || 0;
-    if(reste === 0){
-      statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>';
-      paiementTxt = "Payé ✅";
-    } else {
-      statutHtml = '<div class="bloque">❌ NON AUTORISÉ<br><small>Reste ' + reste + ' F</small></div>';
-      paiementTxt = "Non Payé ❌ - Reste " + reste + " F";
+  if(!e){
+    box.innerHTML = `<div class="introuvable">
+      <h2>❌ Introuvable</h2>
+      <p>Matricule <b>${mat}</b> non trouvé.</p>
+      <p style="color:#666;font-size:14px">Vérifiez que le tableau a fait<br><b>Exporter les élèves</b><br>et que GitHub Pages a mis à jour (attendez 1 min).</p>
+      <a class="btn" href="tableau.html">⬅ Retour au tableau</a>
+    </div>`;
+    src.textContent = "Base : " + Object.keys(base).length + " élèves chargés";
+    return;
+  }
+
+  const p = e.paiement || {total:75000,paye:0,reste:75000};
+  let badge = "", badgeClass = "";
+  if(p.reste <= 0){ badge = "✅ PAYÉ"; badgeClass = "ok"; }
+  else if(p.paye > 0){ badge = "⚠️ PARTIEL - Reste " + p.reste + " F"; badgeClass = "partiel"; }
+  else { badge = "❌ NON PAYÉ - Reste " + p.reste + " F"; badgeClass = "non"; }
+
+  let notesHtml = "";
+  if(e.notes && Object.keys(e.notes).length > 0){
+    let lignes = "";
+    for(let m in e.notes){
+      lignes += `<tr><td>${m}</td><td><b>${e.notes[m]} / 20</b></td></tr>`;
     }
-    detailPaiement = "Total " + (eleve.paiement.total||"-") + " F - Payé " + (eleve.paiement.paye||0) + " F - Reste " + reste + " F";
-  } else if(eleve.paye === true){
-    statutHtml = '<div class="autorise">✅ AUTORISÉ<br><small>Peut entrer</small></div>';
-    paiementTxt = "Payé ✅"; detailPaiement = "Payé";
-  } else if(eleve.paye === false){
-    statutHtml = '<div class="bloque">❌ NON AUTORISÉ<br><small>Non payé</small></div>';
-    paiementTxt = "Non Payé ❌"; detailPaiement = "Non payé";
+    notesHtml = `<h3>📚 Notes</h3><table><tr><th>Matière</th><th>Note</th></tr>${lignes}</table>`;
   } else {
-    statutHtml = '<div class="orange">⚠️ PAIEMENT NON RENSEIGNÉ</div>';
-    paiementTxt = "Non renseigné"; detailPaiement = "Pas d'info paiement";
+    notesHtml = `<h3>📚 Notes</h3><p style="color:#64748b">Pas encore de notes.</p>`;
   }
 
-  const photoHtml = eleve.photo
-    ? '<div class="photo"><img src="'+eleve.photo+'" onerror="this.style.display=\'none\'"></div>'
-    : '<div class="photo">👤</div>';
-
-  zone.innerHTML = `
-    ${photoHtml}
-    <h2>${eleve.nom}</h2>
-    <p><b>${eleve.classe}</b> - ${matricule}</p>
-    <p>${detailPaiement}</p>
-    <p>Paiement : <b>${paiementTxt}</b></p>
-    ${statutHtml}
-
-    <div class="separateur">
-      <h3>👨‍👩‍👧 Espace Parent</h3>
-      <p style="color:#64748b">Entrez le code parent pour voir les notes</p>
-      <input id="codeInput" inputmode="numeric" placeholder="Code à 4 chiffres" maxlength="4">
-      <br><button onclick="verifierCode()">VOIR LES NOTES</button>
-      <p id="msg-code" style="color:#dc2626;font-weight:bold"></p>
-      <div id="zone-notes"></div>
+  box.innerHTML = `
+    <div class="haut">
+      <h1>🎓 ${e.nom || "Élève"}</h1>
+      <p>${e.classe || ""} • ${mat}</p>
     </div>
-    <br><button onclick='location.href="gardien.html"'>Scanner suivant ➡️</button>
+    <div class="corps">
+      <div class="ligne"><b>Nom</b><span>${e.nom || "-"}</span></div>
+      <div class="ligne"><b>Matricule</b><span>${mat}</span></div>
+      <div class="ligne"><b>Classe</b><span>${e.classe || "-"}</span></div>
+      <div class="ligne"><b>Code Parent</b><span>${e.code || "-"}</span></div>
+      <div class="ligne"><b>Paiement</b><span><span class="badge ${badgeClass}">${badge}</span></span></div>
+      <div class="ligne"><b>Total</b><span>${p.total} F</span></div>
+      <div class="ligne"><b>Payé</b><span>${p.paye} F</span></div>
+      <div class="ligne"><b>Reste</b><span>${p.reste} F</span></div>
+      ${notesHtml}
+      <a class="btn" href="tableau.html">⬅ Retour au tableau</a>
+    </div>
   `;
+  src.textContent = "Base : " + Object.keys(base).length + " élèves • eleves.js + eleves.json + tableau";
 }
 
-// ===== CODE PARENT -> NOTES =====
-function verifierCode(){
-  const codeTape = document.getElementById("codeInput").value.trim();
-  const eleve = window._eleve;
-  if(codeTape !== String(eleve.code)){
-    document.getElementById("msg-code").textContent = "❌ Code incorrect";
-    return;
-  }
-  let lignes = "";
-  const notes = eleve.notes || {};
-  for(let m in notes){
-    let val = notes[m];
-    let texte = "";
-    if(Array.isArray(val)){
-      texte = val.join(" - ");
-    } else if(val && typeof val === "object"){
-      texte = Object.values(val).filter(v => v !== "" && v != null).join(" - ");
-    } else {
-      texte = val;
-    }
-    if(texte === "") texte = "-";
-    lignes += `<tr><td>${m}</td><td>${texte}</td></tr>`;
-  }
-  if(!lignes) lignes = "<tr><td colspan='2'>Pas encore de notes</td></tr>";
-  document.getElementById("zone-notes").innerHTML = `
-    <h3>📚 Notes de ${eleve.nom}</h3>
-    <table><tr><th>Matière</th><th>Notes</th></tr>${lignes}</table>
-  `;
-  document.getElementById("msg-code").textContent = "✅ Code correct";
-  document.getElementById("msg-code").style.color = "#16a34a";
-}
-
-// ===== LANCEMENT =====
-demarrer();
+// Lancement
+afficherEleve();
+chargerElevesJson();
 </script>
 </body>
 </html>
