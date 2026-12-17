@@ -5,11 +5,13 @@ const ELEVES = {
     code: "2580",
     photo: "photo-karim.jpg",
     notes: {
-      "Maths": [16, 14],
-      "PC": [15, 18],
-      "SVT": [13, 12],
-      "Français": [11, 10]
+      "Maths": [16, 16, 16, 16],
+      "Français": [12, 13, 18, 12],
+      "Anglais": [20, 12, 11],
+      "Histoire-Géo": [13, 13, 14],
+      "Physique-Chimie": [12, 12, 18, 12],
+      "SVT": [12, 18]
     },
-    paiement: { total: 75000, paye: 50000, reste: 25000 }
+    paiement: { total: 75000, paye: 75000, reste: 0 }
   }
 };

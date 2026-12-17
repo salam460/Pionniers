@@ -30,6 +30,8 @@ th{background:#1e3a8a;color:white}
   <button onclick="verifier()">VÉRIFIER</button>
 </div>
 
+ <script src="eleves.js"></script>
+
 <script>
 const ELEVES_SECOURS = {
   "2026-031": { nom: "KARIM SALAM", classe: "2nde A", code: "2580", photo: "photo-karim.jpg", notes: { "Maths": [16,14], "PC": [15,18] }, paiement: { total: 75000, paye: 50000, reste: 25000 } }
@@ -41,6 +43,9 @@ function verifier(){
 }
 
 async function chargerEleves(){
+  // 1. Priorité à eleves.js
+  if(typeof ELEVES !== "undefined") return ELEVES;
+  // 2. Sinon essaie eleves.json
   try{
     const res = await fetch("eleves.json?v=" + Date.now());
     if(!res.ok) throw new Error("pas de fichier");
