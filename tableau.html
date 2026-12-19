@@ -56,7 +56,14 @@
   </style>
 </head>
 <body>
-
+<script>
+  const MOT_DE_PASSE = "KaFA130985@";
+  let essai = prompt("Accès réservé - Entrez le mot de passe profs :");
+  if (essai !== MOT_DE_PASSE) {
+    alert("Mot de passe incorrect");
+    window.location.href = "index.html";
+  }
+</script>
   <!-- ENTÊTE ÉCOLE -->
 <header class="entete-ecole">
   <div class="logo-ecole">🎓</div>
