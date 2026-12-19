@@ -58,10 +58,14 @@
 <body>
 <script>
   const MOT_DE_PASSE = "KaFA130985@";
-  let essai = prompt("Accès réservé - Entrez le mot de passe profs :");
-  if (essai !== MOT_DE_PASSE) {
-    alert("Mot de passe incorrect");
-    window.location.href = "index.html";
+  if (sessionStorage.getItem("accesProfs") !== "ok") {
+    let essai = prompt("Accès réservé - Entrez le mot de passe profs :");
+    if (essai !== MOT_DE_PASSE) {
+      alert("Mot de passe incorrect");
+      window.location.href = "index.html";
+    } else {
+      sessionStorage.setItem("accesProfs", "ok");
+    }
   }
 </script>
   <!-- ENTÊTE ÉCOLE -->
