@@ -236,6 +236,7 @@ function afficherResultats(liste, titre, detail) {
         <td>${ele.matricule}</td>
         <td><b>${ele.nom}</b></td>
         <td>${ele.classe}</td>
+        <td><b>${ele.code || ''}</b></td>
         <td>${boutons}</td>
       </tr>
     `;
