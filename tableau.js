@@ -247,7 +247,7 @@ function afficherResultats(liste, titre, detail) {
       <div style="background:white; border-radius:16px; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.08); max-width:980px; margin:0 auto;">
         <h3 style="text-align:center; margin:0; padding:14px; background:#1e3a8a; color:white;">${titre}</h3>
         <table style="margin:0; box-shadow:none; border-radius:0; display:table !important;">
-          <thead><tr><th>Matricule</th><th>Nom</th><th>Classe</th><th>Action</th></tr></thead>
+          <thead><tr><th>Matricule</th><th>Nom</th><th>Classe</th><th>Code Parent</th><th>Action</th></tr></thead>
           <tbody>
             ${lignes || '<tr><td colspan="4" style="text-align:center;">Aucun élève</td></tr>'}
           </tbody>
