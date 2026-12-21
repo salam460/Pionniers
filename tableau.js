@@ -220,7 +220,7 @@ function afficherResultats(liste, titre, detail) {
     let i = eleves.indexOf(ele);
     let boutons = "";
     if (ele.classe === "Diplômé") {
-      boutons = `<button onclick="voirCarte(${i})">💳 Carte</button> <button onclick="voirCode(${i})">🔑 Code</button>`;
+      boutons = `<button onclick="modifierEleve(${i})" style="background:#7c3aed;color:white;">✏️ Modifier</button>`;
     } else {
       boutons = `
       <button onclick="passerClasseSuperieure(${i})">⬆ Passer</button>
@@ -228,7 +228,7 @@ function afficherResultats(liste, titre, detail) {
       <button onclick="supprimerEleve(${i})">Supprimer</button>
       <button onclick="voirCarte(${i})">💳 Carte</button>
      <button onclick="voirNotes(${i})">📚 Notes</button>
-     <button onclick="voirCode(${i})">🔑 Code</button>
+     <button onclick="modifierEleve(${i})" style="background:#7c3aed;color:white;">✏️ Modifier</button>
      <button onclick="changerCode(${i})" style="background:#f59e0b;color:white;">🔄 Changer code</button>
 `;
     }
@@ -408,6 +408,29 @@ function changerCode(index){
   } else {
     alert("✅ Nouveau code de " + eleve.nom + " : " + nouveau);
   }
+}
+
+function modifierEleve(index){
+  let eleve = eleves[index];
+
+  // 1. Modifier le nom
+  let nouveauNom = prompt("Corriger le nom de l'élève :\nAncien nom : " + eleve.nom, eleve.nom);
+  if(nouveauNom === null) return; // Si Annuler, on arrête
+  nouveauNom = nouveauNom.trim();
+  if(nouveauNom === ""){ alert("Le nom ne peut pas être vide !"); return; }
+
+  // 2. Modifier la classe
+  let nouvelleClasse = prompt("Corriger la classe de " + nouveauNom + " :\nAncienne classe : " + eleve.classe + "\n\nTape par exemple : 2nde A, 1ère B, Terminale A", eleve.classe);
+  if(nouvelleClasse === null) return;
+  nouvelleClasse = normaliserClasse(nouvelleClasse);
+
+  // 3. On enregistre
+  eleve.nom = nouveauNom;
+  eleve.classe = nouvelleClasse;
+  sauvegarderEleves();
+  afficherEleves();
+
+  alert("✅ Modifié !\nNouveau nom : " + eleve.nom + "\nNouvelle classe : " + eleve.classe + "\n\nN'oublie pas de cliquer sur ⬇️ Exporter pour envoyer sur GitHub.");
 }
 
 function reparerEleves(){
