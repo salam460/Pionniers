@@ -223,13 +223,14 @@ function afficherResultats(liste, titre, detail) {
       boutons = `<button onclick="voirCarte(${i})">💳 Carte</button> <button onclick="voirCode(${i})">🔑 Code</button>`;
     } else {
       boutons = `
-        <button onclick="passerClasseSuperieure(${i})">⬆ Passer</button>
-        <button onclick="retournerEleve(${i})">↩ Retour</button>
-        <button onclick="supprimerEleve(${i})">Supprimer</button>
-        <button onclick="voirCarte(${i})">💳 Carte</button>
-        <button onclick="voirNotes(${i})">📚 Notes</button>
-        <button onclick="voirCode(${i})">🔑 Code</button>
-      `;
+      <button onclick="passerClasseSuperieure(${i})">⬆ Passer</button>
+      <button onclick="retournerEleve(${i})">↩ Retour</button>
+      <button onclick="supprimerEleve(${i})">Supprimer</button>
+      <button onclick="voirCarte(${i})">💳 Carte</button>
+     <button onclick="voirNotes(${i})">📚 Notes</button>
+     <button onclick="voirCode(${i})">🔑 Code</button>
+     <button onclick="changerCode(${i})" style="background:#f59e0b;color:white;">🔄 Changer code</button>
+`;
     }
     return `
       <tr>
@@ -385,6 +386,59 @@ function voirCarte(index) {
 function voirNotes(index) {
   let eleve = eleves[index];
  ouvrirDansTerminal("note.html?matricule=" + eleve.matricule + "&mode=prof", "Notes - " + eleve.nom);
+}
+// ===== 5B. NOUVEAU : CHANGER CODE + REPARER =====
+function changerCode(index){
+  let eleve = eleves[index];
+  let ancien = eleve.code;
+  if(!confirm("Tu veux vraiment changer le code de " + eleve.nom + " ?\nAncien code : " + ancien + "\nL'ancien ne marchera plus.")) return;
+
+  // Génère un nouveau code différent de tous les autres
+  let nouveau;
+  do { nouveau = String(Math.floor(1000 + Math.random() * 9000)); }
+  while (eleves.some((e, j) => j !== index && String(e.code) === nouveau) || nouveau === String(ancien));
+
+  eleve.code = nouveau;
+  sauvegarderEleves();
+  afficherEleves();
+
+  let texte = "🎓 Les Pionniers\nÉlève : " + eleve.nom + "\nClasse : " + eleve.classe + "\nMatricule : " + eleve.matricule + "\nNOUVEAU Code parent : " + nouveau + "\nNe donnez ce code qu'au parent. L'ancien code ne marche plus.";
+  if(confirm(texte + "\n\nTu veux copier ce message pour WhatsApp ?")){
+    navigator.clipboard.writeText(texte).then(()=> alert("✅ Nouveau code copié ! Envoie-le au parent.\nAncien : " + ancien + " -> Nouveau : " + nouveau));
+  } else {
+    alert("✅ Nouveau code de " + eleve.nom + " : " + nouveau);
+  }
+}
+
+function reparerEleves(){
+  let nbRepare = 0;
+  let nbDoublon = 0;
+  let codesVus = new Set();
+
+  eleves.forEach(e => {
+    // 1. Si pas de code ou code vide -> on en crée un
+    if(!e.code || String(e.code).trim() === ""){
+      e.code = genererCode();
+      nbRepare++;
+    }
+    // 2. Si code en double -> on en crée un nouveau
+    if(codesVus.has(String(e.code))){
+      e.code = genererCode();
+      nbDoublon++;
+    }
+    codesVus.add(String(e.code));
+    // 3. Si pas de matricule
+    if(!e.matricule){ e.matricule = genererMatricule(); nbRepare++; }
+    // 4. Si pas de classe
+    if(!e.classe){ e.classe = "Terminale A"; nbRepare++; }
+    // 5. Si pas de notes
+    if(!e.notes) e.notes = {};
+    if(e.moyenne === undefined) e.moyenne = 0;
+  });
+
+  sauvegarderEleves();
+  afficherEleves();
+  alert("🔧 Réparation terminée !\n\n- Codes manquants réparés : " + nbRepare + "\n- Codes en double réparés : " + nbDoublon + "\n- Total élèves : " + eleves.length + "\n\nSi tout est bon, clique sur ⬇️ Exporter pour envoyer sur GitHub.");
 }
 
 // ===== 6. EXPORT / IMPORT =====
