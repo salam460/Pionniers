@@ -265,7 +265,7 @@
     "matricule": "2026-032",
     "nom": "makha salam",
     "classe": "2nde B",
-    "code": "6545"
+    "code": "4266"
   },
   {
     "matricule": "2026-033",
@@ -364,7 +364,7 @@
     "nom": "Moussa Fall",
     "classe": "2nde A",
     "moyenne": 13.7,
-    "paye": false,
+    "paye": true,
     "notes": {
       "Maths": {
         "d1": "12",
@@ -404,7 +404,11 @@
       }
     },
     "code": "9899",
-    "paiement": "NON PAYE",
+    "paiement": {
+      "total": 10000,
+      "paye": 10000,
+      "reste": 0
+    },
     "mois": "Septembre",
     "montant": "10000"
   },
