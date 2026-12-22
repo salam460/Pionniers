@@ -237,7 +237,7 @@ function afficherResultats(liste, titre, detail) {
         <td>${ele.matricule}</td>
         <td><b>${ele.nom}</b></td>
         <td>${ele.classe}</td>
-        <td><span onclick="if(this.textContent==='****'){this.textContent=this.dataset.code}else{this.textContent='****'}" data-code="${e.code}" style="cursor:pointer; font-weight:bold;">****</span> 👁️</td>
+        <td><span onclick="voirCode(this)" data-code="${ele.code || ''}" style="cursor:pointer; font-weight:bold;">****</span> 👁️</td>
         <td>${boutons}</td>
       </tr>
     `;
@@ -512,3 +512,11 @@ if(filt) filt.addEventListener("change", function() {
 afficherEleves();
 let matInput = document.getElementById("matricule");
 if(matInput) matInput.value = genererMatricule();
+
+function voirCode(el){
+  if(el.textContent === "****"){
+    el.textContent = el.dataset.code;
+  } else {
+    el.textContent = "****";
+  }
+}
