@@ -237,7 +237,7 @@ function afficherResultats(liste, titre, detail) {
         <td>${ele.matricule}</td>
         <td><b>${ele.nom}</b></td>
         <td>${ele.classe}</td>
-        <td><b>${ele.code || ''}</b></td>
+        <td><span onclick="if(this.textContent==='****'){this.textContent=this.dataset.code}else{this.textContent='****'}" data-code="${e.code}" style="cursor:pointer; font-weight:bold;">****</span> 👁️</td>
         <td>${boutons}</td>
       </tr>
     `;
