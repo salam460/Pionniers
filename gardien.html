@@ -80,10 +80,10 @@ function afficherEleve(){
     return;
   }
   const p = e.paiement;
-  let badge="", badgeClass="";
-  if(p.reste <= 0){ badge="✅ PAYÉ"; badgeClass="ok"; }
-  else if(p.paye > 0){ badge="⚠️ PARTIEL - Reste "+p.reste+" F"; badgeClass="partiel"; }
-  else { badge="❌ NON PAYÉ - Reste "+p.reste+" F"; badgeClass="non"; }
+let badge="", badgeClass="";
+// GARDIEN : PAS DE MONTANT, JUSTE AUTORISÉ OU NON
+if(p.reste <= 0){ badge="✅ AUTORISÉ"; badgeClass="ok"; }
+else { badge="⛔ NON AUTORISÉ"; badgeClass="non"; }
 
   // GARDIEN : PAS de code parent, PAS de notes, PAS de lien tableau
   box.innerHTML = `
