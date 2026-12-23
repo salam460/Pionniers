@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Tableau de Bord - Les Pionniers</title>
+  <title>Tableau de Bord - DSDIGITAL.sn - Pour les écoles privées et publiques du Sénégal - 2026</title>
   <link rel="stylesheet" href="tableau.css">
   <style>
     /* ===== FENETRE INTERNE ===== */
@@ -60,26 +60,45 @@
       border:none;
       background:white;
     }
+    .carte, .classe {
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.carte:hover, .classe:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  filter: brightness(1.1);
+  /* on ne touche PLUS au background */
+}
+
+button:hover {
+  transform: scale(1.05);
+  cursor: pointer;
+}
   </style>
 </head>
 <body>
 <script>
-  const MOT_DE_PASSE = "KaFA130985@";
-  if (sessionStorage.getItem("accesProfs") !== "ok") {
-    let essai = prompt("Accès réservé - Entrez le mot de passe profs :");
-    if (essai !== MOT_DE_PASSE) {
-      alert("Mot de passe incorrect");
-      window.location.href = "index.html";
-    } else {
-      sessionStorage.setItem("accesProfs", "ok");
-    }
+  const MOT_PROFS = "KaFA130985@";
+  const MOT_DEMO = "DEMO2026";
+
+  let essai = prompt("Accès réservé - Entrez le mot de passe :");
+  if (essai === MOT_PROFS) {
+    window.MODE_DEMO = false;
+  } else if (essai === MOT_DEMO) {
+    window.MODE_DEMO = true;
+    alert("Mode DÉMO - Tu peux voir, mais pas modifier");
+  } else {
+    alert("Mot de passe incorrect");
+    window.location.href = "index.html";
   }
 </script>
   <!-- ENTÊTE ÉCOLE -->
 <header class="entete-ecole">
   <div class="logo-ecole">🎓</div>
   <div>
-    <h1>Les Pionniers de Rufisque</h1>
+    <h1>DSDIGITAL.sn - Pour les écoles privées et publiques du Sénégal - 2026</h1>
     <p>Excellence • Discipline • Réussite &nbsp;|&nbsp; Tableau de Bord</p>
   </div>
   <div class="badge-annee">2025 - 2026</div>
@@ -220,5 +239,26 @@ else titreFinal = titre + " - " + nom;
 </script>
 
      <script src="tableau.js"></script>
+   <script>
+  if (window.MODE_DEMO) {
+    document.body.classList.add('mode-demo');
+    // Cache Ajouter un élève
+    let ajout = document.querySelector('.ajout');
+    if (ajout) ajout.style.display = 'none';
+
+    // Fonction qui cache les boutons dangereux, même ceux qui apparaissent après
+    function cacherBoutonsDangereux() {
+      document.querySelectorAll('button').forEach(b => {
+        let t = b.textContent;
+        if (t.includes('Ajouter') || t.includes('Exporter') || t.includes('Importer') || t.includes('GitHub') || t.includes('Réparer') || t.includes('Supprimer') || t.includes('Modifier') || t.includes('Paiement') || t.includes('Supp')) {
+          b.style.display = 'none';
+        }
+      });
+    }
+    // On le fait tout de suite + à chaque fois qu'un élève s'ouvre
+    cacherBoutonsDangereux();
+    setInterval(cacherBoutonsDangereux, 500);
+  }
+</script>
 </body>
 </html>

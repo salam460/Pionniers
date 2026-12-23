@@ -1,41 +1,60 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fatou Salam Mbengue - Carte Élève</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSDIGITAL.sn </title>
+  <link rel="stylesheet" href="accueil.css">
 </head>
 <body>
-    <div class="carte">
-    <div class="photo">👩🏾</div>
-    <!-- Les infos vont se remplir toutes seules avec JavaScript -->
-    <h1 id="nom-eleve"></h1>
-    <span class="classe" id="classe-eleve"></span>
-    <p id="infos-ecole"></p>
 
-     <div class="box">
-       <h3>📚 Notes</h3>
-       <div id="notes-eleve"></div>
-      <p><b id="moyenne-eleve"></b></p>
-     </div>
+  <header>
+  <h1>DSDIGITAL<span>.sn</span></h1>
+  <p class="slogan">Excellence • Discipline • Réussite</p>
+</header>
 
-     <div class="box">
-       <h3>💰 Scolarité</h3>
-       <p>Statut : <span class="paye" id="statut-paiement"></span></p>
-       <p id="reste-payer"></p>
-       <p class="signature">Carte Élève Connectée - DSDIGITAL</p>
-     </div>
-     <div class="box qr-box">
-      <h3>📱 Scanner la carte</h3>
-      <img id="qr-code" alt="QR Code de l'élève">
-      <p class="petit-texte">Scannez pour vérifier l'identité</p>
+  <main>
+    <div class="hero">
+      <h2>Gérez votre école<br>simplement, sur téléphone.</h2>
+      <p>Liste des élèves, paiements et code parent.<br>Tout en 1 seul endroit.</p>
+      <a href="tableau.html" class="btn-principal">▶ Voir la démo - Classe 2nde A</a>
+      <p class="petit">Gratuit pour test pendant 1 semaine - 1 classe</p>
     </div>
-      
-    </div>
-      <!-- On branche le fichier cerveau à la fin -->
-     <script src="script.js"></script>
 
-    
+    <div class="cartes">
+      <div class="carte">
+        <h3>👨‍🎓 Élèves</h3>
+        <p>Voir la liste par classe.<br>Rechercher par nom ou matricule.</p>
+      </div>
+      <div class="carte">
+        <h3>💰 Paiement</h3>
+        <p>Savoir en 1 seconde qui a payé<br>et qui n'a pas payé.</p>
+      </div>
+      <div class="carte">
+        <h3>🔒 Code Parent</h3>
+        <p>Code caché en ****.<br>Visible seulement au clic.</p>
+      </div>
+      <div class="carte">
+     <h3>🛡️ Gardien</h3>
+     <p>Contrôle à la porte.<br>Autorisé ou non autorisé<br>en 1 scan.</p>
+   </div>
+    </div>
+
+    <div class="comment">
+      <h3>Comment ça marche ?</h3>
+      <p><b>1.</b> Le directeur choisit 1 classe pour tester</p>
+      <p><b>2.</b> On met la liste des élèves</p>
+      <p><b>3.</b> Il teste pendant 1 semaine, il nous dit ce qu'il veut changer</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>DSDIGITAL.sn | Pour les écoles privées et publiques du Sénégal - Gestion Scolaire RUFISQUE- 2026<br>Contact WhatsApp : 77 198 20 39 <br><a href="https://wa.me/221771982039?text=Bonjour%20DSDIGITAL.sn%2C%20je%20viens%20de%20voir%20la%20d%C3%A9mo%20...pour%20les%20%C3%A9coles%20priv%C3%A9es%20et%20publiques%20du%20S%C3%A9n%C3%A9gal
+   class="btn-whatsapp" target="_blank">
+   💬 Nous contacter sur WhatsApp
+</a></p>
+  </footer>
+  
+
 </body>
 </html>

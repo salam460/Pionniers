@@ -1,0 +1,18 @@
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; margin: 0; background: #f0f0f0; text-align: center; }
+header { background: #000000; color: white; padding: 25px 15px; border-left: 8px solid #00c853; border-right: 8px solid #2563eb; }
+header h1 { margin: 0; font-size: 32px; letter-spacing: 1px; }
+header h1 span { color: #00c853; }
+header .slogan { color: #90caf9; margin: 5px; }
+.hero { background: white; margin: 15px; padding: 25px 15px; border-radius: 12px; }
+.hero h2 { font-size: 24px; margin: 0; }
+.btn-principal { display: block; background: #2563eb; color: white; padding: 15px; border-radius: 10px; text-decoration: none; font-weight: bold; margin: 20px 0 10px; transition: 0.2s; }
+.btn-principal:hover { background: #1e40af; transform: scale(1.02); }
+.petit { font-size: 13px; color: #666; }
+.cartes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 15px; }
+.carte { background: white; padding: 18px 10px; border-radius: 12px; transition: 0.2s; cursor: pointer; }
+.carte:hover { transform: scale(1.05); box-shadow: 0 8px 20px rgba(0,0,0,0.2); background: #e8f5e9; border: 2px solid #00c853; }
+.comment { background: white; margin: 15px; padding: 20px; border-radius: 12px; text-align: left; }
+footer { padding: 20px; padding-bottom: 80px; font-size: 13px; color: #666; }
+.btn-whatsapp { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); background: #25D366; color: white; padding: 14px 20px; border-radius: 50px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.3); width: 90%; max-width: 390px; text-align: center; z-index: 100; }
+.btn-whatsapp:hover { transform: translateX(-50%) scale(1.05); }
