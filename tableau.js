@@ -22,6 +22,7 @@ if (elevesSauvegardes) {
     .then(data => {
       if (Array.isArray(data) && data.length > 0) {
         eleves = data;
+        convertirClasses(eleves);
         eleves.forEach(e => { if(!e.code) e.code = genererCode(); });
         localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
         afficherEleves();
@@ -30,6 +31,13 @@ if (elevesSauvegardes) {
       }
     }).catch(()=>{});
 }
+function convertirClasses(liste) {
+  const m = {'2nde A':'2nde LA','2nde B':'2nde LB','1ère A':'1ère L2A','1ère B':'1ère L2B','Terminale A':'Tle L2A','Terminale B':'Tle L2B'};
+  let change = false;
+  liste.forEach(e => { if (m[e.classe]) { e.classe = m[e.classe]; change = true; } });
+  return change;
+}
+if (eleves && convertirClasses(eleves)) localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
 
 if (eleves) eleves.forEach(e => { if(!e.code) e.code = genererCode(); });
 
