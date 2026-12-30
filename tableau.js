@@ -1,5 +1,8 @@
 // ==========================================
 // TABLEAU.JS - Les Pionniers - PROPRE + FINAL
+// - Moyenne dans le tableau
+// - Modifier / Passer / Retour réparés (séries L2/S2)
+// - Bouton 🏆 Classement
 // ==========================================
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -14,8 +17,6 @@ if (elevesSauvegardes) {
   catch(e){ eleves = []; }
 } else {
   eleves = [];
-  // En ligne : si localStorage vide, on charge eleves.json sur GitHub (31 élèves)
-  // et pas les 4 par défaut
   fetch('eleves.json?v=' + Date.now())
     .then(r => r.json())
     .then(data => {
@@ -30,10 +31,22 @@ if (elevesSauvegardes) {
     }).catch(()=>{});
 }
 
-// Si un ancien élève n'a pas de code, on lui en donne un
 if (eleves) eleves.forEach(e => { if(!e.code) e.code = genererCode(); });
 
 let classeOuverte = null;
+let triClassement = false;
+
+function basculerTri(){
+  triClassement = !triClassement;
+  afficherEleves();
+}
+
+let afficherStats = false;
+
+function basculerStats(){
+  afficherStats = !afficherStats;
+  afficherEleves();
+}
 
 function sauvegarderElevesLocal(){
   localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
@@ -81,10 +94,8 @@ async function pousserElevesAuto(){
     return;
   }
   try{
-    // 1. eleves.json -> pour le tableau
     let shaJson = await getSha("eleves.json");
     await pousserFichier("eleves.json", JSON.stringify(eleves, null, 2), shaJson);
-    // 2. eleves.js -> pour gardien + parent + carte
     let obj = {};
     eleves.forEach(e => { obj[e.matricule] = e; });
     let js = "const ELEVES = " + JSON.stringify(obj, null, 2) + ";\n";
@@ -101,22 +112,23 @@ function sauvegarderEleves(){
 }
 
 // ===== 3. UTILS =====
+const CLASSES = ["2nde LA","2nde LB","2nde SA","2nde SB","1ère L2A","1ère L2B","1ère S2A","1ère S2B","Tle L2A","Tle L2B","Tle S2A","Tle S2B","Diplômé"];
+
 function normaliserClasse(classe) {
-  if (!classe) return "Terminale A";
+  if (!classe) return "Tle L2A";
   let c = classe.trim().replace(/\s+/g, " ");
   c = c.replace(/1ere/gi, "1ère").replace(/1er/gi, "1ère");
-  c = c.replace(/2nde/gi, "2nde").replace(/terminale/gi, "Terminale");
+  c = c.replace(/2nde/gi, "2nde").replace(/terminale/gi, "Tle").replace(/tle/gi, "Tle");
+  c = c.replace(/^(2nde|1ère|Tle)([LS])/i, "$1 $2");
   return c;
 }
 
 function classeToCss(classe) {
-  if (classe === "2nde A") return "c-2ndeA";
-  if (classe === "2nde B") return "c-2ndeB";
-  if (classe === "1ère A") return "c-1ereA";
-  if (classe === "1ère B") return "c-1ereB";
-  if (classe === "Terminale A") return "c-termA";
-  if (classe === "Terminale B") return "c-termB";
-  if (classe === "Diplômé") return "c-diplome";
+  const c = normaliserClasse(classe);
+  if (c === "Diplômé") return "c-diplome";
+  if (c.startsWith("2nde")) return "c-2ndeA";
+  if (c.startsWith("1ère")) return "c-1ereA";
+  if (c.startsWith("Tle")) return "c-termA";
   return "";
 }
 
@@ -145,9 +157,8 @@ function genererCode(){
 function afficherCartesClasses() {
   let conteneur = document.getElementById("cartes-classes");
   if (!conteneur) return;
-  let classes = ["2nde A", "2nde B", "1ère A", "1ère B", "Terminale A", "Terminale B", "Diplômé"];
   let html = "";
-  classes.forEach(nom => {
+  CLASSES.forEach(nom => {
     let nb = eleves.filter(e => e.classe === nom).length;
     let active = (classeOuverte === nom) ? " active" : "";
     html += `
@@ -216,8 +227,22 @@ function afficherEleves() {
 }
 
 function afficherResultats(liste, titre, detail) {
-  let lignes = liste.map(ele => {
+  if (triClassement) {
+    liste = [...liste].sort((a, b) => (Number(b.moyenne) || 0) - (Number(a.moyenne) || 0));
+  }
+  let lignes = liste.map((ele, rang) => {
+    let medaille = "";
+    if (triClassement && Number(ele.moyenne) > 0) {
+      if (rang === 0) medaille = "🥇 ";
+      else if (rang === 1) medaille = "🥈 ";
+      else if (rang === 2) medaille = "🥉 ";
+      else medaille = (rang + 1) + ". ";
+    }
     let i = eleves.indexOf(ele);
+    let moy = Number(ele.moyenne) || 0;
+    let badgeMoy = moy > 0
+      ? `<span class="badge-moy ${moy >= 10 ? 'moy-ok' : 'moy-ko'}">${moy.toFixed(2)}</span>`
+      : `<span class="badge-moy moy-vide">—</span>`;
     let boutons = "";
     if (ele.classe === "Diplômé") {
       boutons = `<button onclick="modifierEleve(${i})" style="background:#7c3aed;color:white;">✏️ Modifier</button>`;
@@ -227,30 +252,73 @@ function afficherResultats(liste, titre, detail) {
       <button onclick="retournerEleve(${i})">↩ Retour</button>
       <button onclick="supprimerEleve(${i})">Supprimer</button>
       <button onclick="voirCarte(${i})">💳 Carte</button>
-     <button onclick="voirNotes(${i})">📚 Notes</button>
-     <button onclick="modifierEleve(${i})" style="background:#7c3aed;color:white;">✏️ Modifier</button>
-     <button onclick="changerCode(${i})" style="background:#f59e0b;color:white;">🔄 Changer code</button>
-`;
+      <button onclick="voirNotes(${i})">📚 Notes</button>
+      <button onclick="modifierEleve(${i})" style="background:#7c3aed;color:white;">✏️ Modifier</button>
+      <button onclick="changerCode(${i})" style="background:#f59e0b;color:white;">🔄 Changer code</button>
+      `;
     }
     return `
       <tr>
         <td>${ele.matricule}</td>
-        <td><b>${ele.nom}</b></td>
+        <td>${medaille}<b>${ele.nom}</b></td>
         <td>${ele.classe}</td>
+        <td>${badgeMoy}</td>
         <td><span onclick="voirCode(this)" data-code="${ele.code || ''}" style="cursor:pointer; font-weight:bold;">****</span> 👁️</td>
         <td>${boutons}</td>
       </tr>
     `;
   }).join("");
+       let statsHtml = "";
+  if (afficherStats) {
+    let avecNotes = liste.filter(e => Number(e.moyenne) > 0);
+    let nb = avecNotes.length;
+    let moyClasse = nb ? avecNotes.reduce((s, e) => s + Number(e.moyenne), 0) / nb : 0;
+    let reussis = avecNotes.filter(e => Number(e.moyenne) >= 10).length;
+    let taux = nb ? Math.round(reussis / nb * 100) : 0;
+    let meilleur = nb ? avecNotes.reduce((a, b) => Number(b.moyenne) > Number(a.moyenne) ? b : a) : null;
+    let dernier = nb ? avecNotes.reduce((a, b) => Number(b.moyenne) < Number(a.moyenne) ? b : a) : null;
+    let tb = avecNotes.filter(e => Number(e.moyenne) >= 16).length;
+    let bien = avecNotes.filter(e => Number(e.moyenne) >= 14 && Number(e.moyenne) < 16).length;
+    let ab = avecNotes.filter(e => Number(e.moyenne) >= 12 && Number(e.moyenne) < 14).length;
+    let pass = avecNotes.filter(e => Number(e.moyenne) >= 10 && Number(e.moyenne) < 12).length;
+    let echec = avecNotes.filter(e => Number(e.moyenne) < 10).length;
+    let carte = (titre2, valeur, couleur) => `
+      <div style="flex:1; min-width:130px; background:${couleur}; border-radius:12px; padding:12px; text-align:center;">
+        <div style="font-size:12px; color:#475569; font-weight:bold;">${titre2}</div>
+        <div style="font-size:20px; font-weight:bold; color:#1e3a8a;">${valeur}</div>
+      </div>`;
+    statsHtml = `
+      <div style="padding:14px; background:#f8fafc;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          ${carte("👥 EFFECTIF", liste.length, "#e0e7ff")}
+          ${carte("📝 NOTÉS", nb + " / " + liste.length, "#e0e7ff")}
+          ${carte("📊 MOY. CLASSE", nb ? moyClasse.toFixed(2) : "—", "#fef3c7")}
+          ${carte("✅ RÉUSSITE", nb ? taux + "%" : "—", taux >= 50 ? "#dcfce7" : "#fee2e2")}
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+          ${carte("🥇 MEILLEUR", meilleur ? meilleur.nom + " (" + Number(meilleur.moyenne).toFixed(2) + ")" : "—", "#fef9c3")}
+          ${carte("📉 PLUS FAIBLE", dernier ? dernier.nom + " (" + Number(dernier.moyenne).toFixed(2) + ")" : "—", "#fee2e2")}
+        </div>
+        <p style="text-align:center; margin:12px 0 0; font-size:14px;">
+          🌟 Très Bien (≥16) : <b>${tb}</b> &nbsp;•&nbsp; 👍 Bien (14-16) : <b>${bien}</b> &nbsp;•&nbsp; 🙂 Assez Bien (12-14) : <b>${ab}</b> &nbsp;•&nbsp; 😐 Passable (10-12) : <b>${pass}</b> &nbsp;•&nbsp; ❌ En dessous de 10 : <b>${echec}</b>
+        </p>
+      </div>`;
+  }
+
+
 
   if (detail) {
     detail.innerHTML = `
       <div style="background:white; border-radius:16px; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.08); max-width:980px; margin:0 auto;">
-        <h3 style="text-align:center; margin:0; padding:14px; background:#1e3a8a; color:white;">${titre}</h3>
+        <h3 style="text-align:center; margin:0; padding:14px; background:#1e3a8a; color:white;">${titre}
+          <button onclick="basculerTri()" style="margin-left:12px; background:${triClassement ? '#f59e0b' : 'white'}; color:#1e3a8a; border:none; padding:6px 14px; border-radius:20px; font-weight:bold; cursor:pointer;">${triClassement ? '↩ Ordre normal' : '🏆 Classement'}</button>
+                    <button onclick="basculerStats()" style="margin-left:8px; background:${afficherStats ? '#f59e0b' : 'white'}; color:#1e3a8a; border:none; padding:6px 14px; border-radius:20px; font-weight:bold; cursor:pointer;">${afficherStats ? '✖ Stats' : '📊 Stats'}</button>
+        </h3>
+         ${statsHtml}
         <table style="margin:0; box-shadow:none; border-radius:0; display:table !important;">
-          <thead><tr><th>Matricule</th><th>Nom</th><th>Classe</th><th>Code Parent</th><th>Action</th></tr></thead>
+          <thead><tr><th>Matricule</th><th>Nom</th><th>Classe</th><th>Moyenne</th><th>Code Parent</th><th>Action</th></tr></thead>
           <tbody>
-            ${lignes || '<tr><td colspan="4" style="text-align:center;">Aucun élève</td></tr>'}
+            ${lignes || '<tr><td colspan="6" style="text-align:center;">Aucun élève</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -282,6 +350,7 @@ function ajouterPlusieursEleves() {
   if (!texte) { alert("⚠️ Colle d'abord ta liste !"); return; }
   let lignes = texte.split("\n");
   let ajoutes = 0;
+  let ignores = 0;
   let maxNum = 0;
   for (let e of eleves) {
     let num = parseInt(String(e.matricule).split("-")[1]);
@@ -293,8 +362,9 @@ function ajouterPlusieursEleves() {
     let parties = ligne.split(/[,;\t\|]/).map(p => p.trim()).filter(p => p !== "");
     if (parties.length === 1 && ligne.includes(" - ")) parties = ligne.split(" - ").map(p => p.trim());
     let nom = parties[0];
-    let classe = normaliserClasse(parties[1] || "Terminale A");
+    let classe = normaliserClasse(parties[1] || "");
     if (!nom) continue;
+    if (!CLASSES.includes(classe)) { ignores++; continue; }
     maxNum++;
     eleves.push({ matricule: "2026-" + String(maxNum).padStart(3, '0'), nom: nom, classe: classe, code: genererCode(), moyenne: 0, paye: false, notes: {} });
     ajoutes++;
@@ -302,8 +372,9 @@ function ajouterPlusieursEleves() {
   sauvegarderEleves();
   zone.value = "";
   let msg = document.getElementById("msg-bulk");
-  if (msg) msg.textContent = "✅ Super ! " + ajoutes + " élèves ajoutés !";
-  else alert("✅ Super ! " + ajoutes + " élèves ajoutés !");
+  let texteMsg = "✅ " + ajoutes + " élèves ajoutés !" + (ignores ? " ⚠️ " + ignores + " ignorés (classe inconnue, ex : 2nde LA)" : "");
+  if (msg) msg.textContent = texteMsg;
+  else alert(texteMsg);
   afficherEleves();
   document.getElementById("matricule").value = genererMatricule();
 }
@@ -319,63 +390,56 @@ function supprimerEleve(index) {
 
 function passerClasseSuperieure(index) {
   let eleve = eleves[index];
-  let niveaux = ["2nde", "1ère", "Terminale"];
-  let pos = niveaux.indexOf(eleve.classe.split(" ")[0]);
-  if (pos === -1) { alert(eleve.nom + " est déjà en " + eleve.classe); return; }
-  if (pos === niveaux.length - 1) {
+  let suivante = {
+    "2nde LA":"1ère L2A", "2nde LB":"1ère L2B",
+    "2nde SA":"1ère S2A", "2nde SB":"1ère S2B",
+    "1ère L2A":"Tle L2A", "1ère L2B":"Tle L2B",
+    "1ère S2A":"Tle S2A", "1ère S2B":"Tle S2B"
+  };
+  if (eleve.classe === "Diplômé") { alert(eleve.nom + " est déjà Diplômé 🎓"); return; }
+  if (eleve.classe.startsWith("Tle")) {
     if (confirm(eleve.nom + " passe de " + eleve.classe + " à Diplômé ?")) {
       eleve.classe = "Diplômé";
       eleve.anneeDiplome = new Date().getFullYear();
-      sauvegarderEleves();
-      afficherEleves();
+      sauvegarderEleves(); afficherEleves();
     }
     return;
   }
-  let choix = prompt(eleve.nom + " passe en " + niveaux[pos + 1] + " : Tape A ou B", "A");
-  if (choix === null) return;
-  choix = choix.toUpperCase().trim();
-  if (choix !== "A" && choix !== "B") { alert("Tape juste A ou B"); return; }
-  eleve.classe = niveaux[pos + 1] + " " + choix;
+  let dest = suivante[eleve.classe];
+  if (!dest) { alert("Classe inconnue : " + eleve.classe + "\nUtilise ✏️ Modifier pour la corriger."); return; }
+  if (!confirm(eleve.nom + " passe de " + eleve.classe + " à " + dest + " ?")) return;
+  eleve.classe = dest;
   delete eleve.anneeDiplome;
-  sauvegarderEleves();
-  afficherEleves();
+  sauvegarderEleves(); afficherEleves();
 }
 
 function retournerEleve(index) {
   let eleve = eleves[index];
+  let precedente = {
+    "1ère L2A":"2nde LA", "1ère L2B":"2nde LB",
+    "1ère S2A":"2nde SA", "1ère S2B":"2nde SB",
+    "Tle L2A":"1ère L2A", "Tle L2B":"1ère L2B",
+    "Tle S2A":"1ère S2A", "Tle S2B":"1ère S2B"
+  };
   if (eleve.classe === "Diplômé") {
-    let choix = prompt(eleve.nom + " retourne en Terminale : Tape A ou B", "A");
-    if (choix === null) return;
-    choix = choix.toUpperCase().trim();
-    if (choix !== "A" && choix !== "B") { alert("Tape juste A ou B"); return; }
-    eleve.classe = "Terminale " + choix;
+    let dest = prompt(eleve.nom + " retourne en quelle classe ?", "Tle L2A");
+    if (dest === null) return;
+    dest = normaliserClasse(dest.trim());
+    if (!CLASSES.includes(dest) || dest === "Diplômé") { alert("❌ Classe inconnue : " + dest); return; }
+    eleve.classe = dest;
     delete eleve.anneeDiplome;
-    sauvegarderEleves();
-    afficherEleves();
+    sauvegarderEleves(); afficherEleves();
     return;
   }
-  let niveaux = ["2nde", "1ère", "Terminale"];
-  let pos = niveaux.indexOf(eleve.classe.split(" ")[0]);
-  if (pos <= 0) { alert(eleve.nom + " est déjà en " + eleve.classe); return; }
-  let choix = prompt(eleve.nom + " retourne en " + niveaux[pos - 1] + " : Tape A ou B", "A");
-  if (choix === null) return;
-  choix = choix.toUpperCase().trim();
-  if (choix !== "A" && choix !== "B") { alert("Tape juste A ou B"); return; }
-  eleve.classe = niveaux[pos - 1] + " " + choix;
-  delete eleve.anneeDiplome;
-  sauvegarderEleves();
-  afficherEleves();
+  let dest = precedente[eleve.classe];
+  if (!dest) { alert(eleve.nom + " est déjà en " + eleve.classe + ", on ne peut pas descendre plus bas."); return; }
+  if (!confirm(eleve.nom + " retourne de " + eleve.classe + " à " + dest + " ?")) return;
+  eleve.classe = dest;
+  sauvegarderEleves(); afficherEleves();
 }
 
-function voirCode(index){
-  let eleve = eleves[index];
-  if(!eleve.code){ eleve.code = genererCode(); sauvegarderEleves(); }
-  let texte = "🎓 Les Pionniers\nÉlève : " + eleve.nom + "\nClasse : " + eleve.classe + "\nMatricule : " + eleve.matricule + "\nCode parent : " + eleve.code + "\nNe donnez ce code qu'au parent.";
-  if(confirm(texte + "\n\nTu veux copier ce message pour WhatsApp ?")){
-    navigator.clipboard.writeText(texte).then(()=> alert("✅ Copié ! Colle-le sur WhatsApp au parent."));
-  } else {
-    alert("Code de " + eleve.nom + " : " + eleve.code);
-  }
+function voirCode(el){
+  el.textContent = (el.textContent === "****") ? el.dataset.code : "****";
 }
 
 function voirCarte(index) {
@@ -385,23 +449,20 @@ function voirCarte(index) {
 
 function voirNotes(index) {
   let eleve = eleves[index];
- ouvrirDansTerminal("note.html?matricule=" + eleve.matricule + "&mode=prof", "Notes - " + eleve.nom);
+  ouvrirDansTerminal("note.html?matricule=" + eleve.matricule + "&mode=prof", "Notes - " + eleve.nom);
 }
-// ===== 5B. NOUVEAU : CHANGER CODE + REPARER =====
+
+// ===== 5B. CHANGER CODE + MODIFIER + REPARER =====
 function changerCode(index){
   let eleve = eleves[index];
   let ancien = eleve.code;
   if(!confirm("Tu veux vraiment changer le code de " + eleve.nom + " ?\nAncien code : " + ancien + "\nL'ancien ne marchera plus.")) return;
-
-  // Génère un nouveau code différent de tous les autres
   let nouveau;
   do { nouveau = String(Math.floor(1000 + Math.random() * 9000)); }
   while (eleves.some((e, j) => j !== index && String(e.code) === nouveau) || nouveau === String(ancien));
-
   eleve.code = nouveau;
   sauvegarderEleves();
   afficherEleves();
-
   let texte = "🎓 Les Pionniers\nÉlève : " + eleve.nom + "\nClasse : " + eleve.classe + "\nMatricule : " + eleve.matricule + "\nNOUVEAU Code parent : " + nouveau + "\nNe donnez ce code qu'au parent. L'ancien code ne marche plus.";
   if(confirm(texte + "\n\nTu veux copier ce message pour WhatsApp ?")){
     navigator.clipboard.writeText(texte).then(()=> alert("✅ Nouveau code copié ! Envoie-le au parent.\nAncien : " + ancien + " -> Nouveau : " + nouveau));
@@ -412,25 +473,28 @@ function changerCode(index){
 
 function modifierEleve(index){
   let eleve = eleves[index];
-
-  // 1. Modifier le nom
-  let nouveauNom = prompt("Corriger le nom de l'élève :\nAncien nom : " + eleve.nom, eleve.nom);
-  if(nouveauNom === null) return; // Si Annuler, on arrête
+  let nouveauNom = prompt("Corriger le nom de l'élève :", eleve.nom);
+  if(nouveauNom === null) return;
   nouveauNom = nouveauNom.trim();
   if(nouveauNom === ""){ alert("Le nom ne peut pas être vide !"); return; }
 
-  // 2. Modifier la classe
-  let nouvelleClasse = prompt("Corriger la classe de " + nouveauNom + " :\nAncienne classe : " + eleve.classe + "\n\nTape par exemple : 2nde A, 1ère B, Terminale A", eleve.classe);
+  let nouvelleClasse = prompt(
+    "Classe de " + nouveauNom + " :\n" + CLASSES.join("  •  "),
+    eleve.classe
+  );
   if(nouvelleClasse === null) return;
-  nouvelleClasse = normaliserClasse(nouvelleClasse);
+  nouvelleClasse = normaliserClasse(nouvelleClasse.trim());
+  if(!CLASSES.includes(nouvelleClasse)){
+    alert("❌ Classe inconnue : " + nouvelleClasse + "\nCopie exactement un nom de la liste.");
+    return;
+  }
 
-  // 3. On enregistre
   eleve.nom = nouveauNom;
   eleve.classe = nouvelleClasse;
+  if(nouvelleClasse !== "Diplômé") delete eleve.anneeDiplome;
   sauvegarderEleves();
   afficherEleves();
-
-  alert("✅ Modifié !\nNouveau nom : " + eleve.nom + "\nNouvelle classe : " + eleve.classe + "\n\nN'oublie pas de cliquer sur ⬇️ Exporter pour envoyer sur GitHub.");
+  alert("✅ Modifié !\n" + eleve.nom + " → " + eleve.classe);
 }
 
 function reparerEleves(){
@@ -439,35 +503,31 @@ function reparerEleves(){
   let codesVus = new Set();
 
   eleves.forEach(e => {
-    // 1. Si pas de code ou code vide -> on en crée un
     if(!e.code || String(e.code).trim() === ""){
       e.code = genererCode();
       nbRepare++;
     }
-    // 2. Si code en double -> on en crée un nouveau
     if(codesVus.has(String(e.code))){
       e.code = genererCode();
       nbDoublon++;
     }
     codesVus.add(String(e.code));
-    // 3. Si pas de matricule
     if(!e.matricule){ e.matricule = genererMatricule(); nbRepare++; }
-    // 4. Si pas de classe
-    if(!e.classe){ e.classe = "Terminale A"; nbRepare++; }
-    // 5. Si pas de notes
+    if(!e.classe || !CLASSES.includes(normaliserClasse(e.classe))){ e.classe = "Tle L2A"; nbRepare++; }
+    else e.classe = normaliserClasse(e.classe);
     if(!e.notes) e.notes = {};
     if(e.moyenne === undefined) e.moyenne = 0;
   });
 
   sauvegarderEleves();
   afficherEleves();
-  alert("🔧 Réparation terminée !\n\n- Codes manquants réparés : " + nbRepare + "\n- Codes en double réparés : " + nbDoublon + "\n- Total élèves : " + eleves.length + "\n\nSi tout est bon, clique sur ⬇️ Exporter pour envoyer sur GitHub.");
+  alert("🔧 Réparation terminée !\n\n- Réparations : " + nbRepare + "\n- Codes en double réparés : " + nbDoublon + "\n- Total élèves : " + eleves.length);
 }
 
 // ===== 6. EXPORT / IMPORT =====
 function exporterEleves() {
   if (eleves.length === 0) { alert("⚠️ Aucun élève à exporter !"); return; }
-  if(!tokenGithub){ alert("Clique d'abord sur 🔑 Connecter GitHub"); return; }
+  if(!tokenGithub){ alert("Clique d'abord sur 🔑 GitHub"); return; }
   pousserElevesAuto().then(()=> alert("✅ Exporté sur GitHub : " + eleves.length + " élèves (eleves.json + eleves.js)"));
 }
 
@@ -512,11 +572,3 @@ if(filt) filt.addEventListener("change", function() {
 afficherEleves();
 let matInput = document.getElementById("matricule");
 if(matInput) matInput.value = genererMatricule();
-
-function voirCode(el){
-  if(el.textContent === "****"){
-    el.textContent = el.dataset.code;
-  } else {
-    el.textContent = "****";
-  }
-}

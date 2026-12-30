@@ -16,3 +16,50 @@ header .slogan { color: #90caf9; margin: 5px; }
 footer { padding: 20px; padding-bottom: 80px; font-size: 13px; color: #666; }
 .btn-whatsapp { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); background: #25D366; color: white; padding: 14px 20px; border-radius: 50px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.3); width: 90%; max-width: 390px; text-align: center; z-index: 100; }
 .btn-whatsapp:hover { transform: translateX(-50%) scale(1.05); }
+/* Formulaire Publier */
+#zonePublication {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+#zonePublication select,
+#zonePublication input,
+#zonePublication textarea {
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+#zonePublication button {
+  padding: 12px;
+  font-size: 16px;
+  background: #0b6e2f;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Menu du haut lisible */
+.topbar nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 8px;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #0b6e2f;
+  color: white;
+}
+.topbar h1 { margin: 0; }
+.topbar nav { display: flex; gap: 18px; }

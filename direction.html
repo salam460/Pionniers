@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Direction</title>
+<link rel="stylesheet" href="accueil.css">
+<style>
+  body{font-family:Arial,sans-serif;background:#f2f5f3;margin:0;}
+  .contenu{max-width:900px;margin:auto;padding:15px;}
+  .carte{background:white;border-radius:12px;padding:15px;margin-bottom:15px;}
+  .carte h2{margin-top:0;color:#0b6e2f;}
+  .pub{border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px;}
+  .pub img,.pub video{max-width:100%;border-radius:8px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>🏫 Direction</h1>
+  <nav>
+    <a href="accueil.html">Accueil</a>
+    <a href="bibliotheque.html">Bibliothèque</a>
+    <a href="professeurs.html">Professeurs</a>
+    <a href="direction.html">Direction</a>
+    <a href="contact.html">Contact</a>
+    <a href="connexion.html">Se connecter</a>
+  </nav>
+</header>
+
+<div class="contenu">
+  <section class="carte">
+    <h2>📢 Annonces du Directeur</h2>
+    <div id="listeAnnonces"></div>
+  </section>
+
+  <section class="carte">
+    <h2>🗓️ Emploi du temps</h2>
+    <div id="listeEmploi"></div>
+  </section>
+
+  <section class="carte">
+    <h2>🎒 Activités scolaires</h2>
+    <div id="listeActivites"></div>
+  </section>
+</div>
+
+<script>
+  function fichierHtml(p){
+    let html = "";
+    if (p.fichierData && p.fichierType.startsWith("image/")) {
+      html += `<img src="${p.fichierData}">`;
+    } else if (p.fichierData && p.fichierType.startsWith("video/")) {
+      html += `<video controls src="${p.fichierData}"></video>`;
+    } else if (p.fichierData) {
+      html += `<a href="${p.fichierData}" target="_blank">📄 Ouvrir le PDF</a>`;
+    }
+    if (p.lienVideo) {
+      let id = null;
+      if (p.lienVideo.includes("youtube.com/watch?v=")) id = p.lienVideo.split("v=")[1].split("&")[0];
+      if (p.lienVideo.includes("youtu.be/")) id = p.lienVideo.split("youtu.be/")[1].split("?")[0];
+      if (id) html += `<iframe width="100%" height="315" style="border:0;border-radius:8px;" src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`;
+      else html += `<video controls src="${p.lienVideo}"></video>`;
+    }
+    return html;
+  }
+
+  const pubs = JSON.parse(localStorage.getItem("publications") || "[]");
+  const zones = {
+    annonce: document.getElementById("listeAnnonces"),
+    emploi: document.getElementById("listeEmploi"),
+    activite: document.getElementById("listeActivites")
+  };
+  pubs.forEach(p => {
+    zones[p.type].innerHTML += `
+      <article class="pub"><h3>${p.titre}</h3><p>${p.texte}</p>
+            ${fichierHtml(p)}<br><small>Publié par ${p.auteur || "Direction"} · ${p.date}</small></article>`;
+  });
+  if (!zones.annonce.innerHTML) zones.annonce.innerHTML = "<p>Aucune annonce pour le moment.</p>";
+  if (!zones.emploi.innerHTML) zones.emploi.innerHTML = "<p>Aucun emploi du temps publié.</p>";
+  if (!zones.activite.innerHTML) zones.activite.innerHTML = "<p>Aucune activité pour le moment.</p>";
+</script>
+</body>
+</html>

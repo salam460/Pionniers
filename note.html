@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes de l'élève</title>
 <style>
   body{font-family:Arial;padding:20px;background:#f5f5f5}
@@ -17,6 +18,17 @@
   #verrou input{width:120px;padding:12px;font-size:20px;text-align:center;letter-spacing:4px}
   #verrou button{background:#059669;margin-top:10px}
   .lecture-seule input{background:#f1f5f9;border:1px solid #e2e8f0}
+    .bulletin-only{display:none}
+   @media print{
+    @page{size:A4;margin:10mm}
+    body{background:white;padding:0;margin:0}
+    .carte{box-shadow:none;max-width:100%;margin:0;padding:10px;page-break-inside:avoid}
+    #bandeau-paiement,#zone-paiement,#zone-boutons,#ligne-code,#texte-parent,#verrou{display:none !important}
+    .bulletin-only{display:block}
+    input{border:none;background:white;width:32px;padding:2px}
+    table{font-size:12px}
+    td,th{padding:4px}
+  }
 </style>
 </head>
 <body>
@@ -32,35 +44,48 @@
 <div id="contenu-principal" style="display:none">
   <div id="bandeau-paiement" style="text-align:center;padding:15px;border-radius:10px;font-size:22px;font-weight:bold;background:#eee;">⏳ Vérification du paiement...</div>
   <div class="carte" id="carte-notes">
+        <div class="bulletin-only" style="text-align:center">
+      <p style="margin:0">RÉPUBLIQUE DU SÉNÉGAL</p>
+      <p style="margin:0;font-size:13px">Ministère de l'Éducation Nationale</p>
+      <h1 style="margin:10px 0 0;color:#1e3a8a">🏫 INSTITUT LES PIONNIERS</h1>
+      <h2 style="margin:5px 0">BULLETIN DE NOTES</h2>
+      <p style="margin:0">Année scolaire 2026 - 2027</p>
+      <hr>
+    </div>
     <h2>📚 Notes de l'élève</h2>
     <p><b>Nom :</b> <span id="nom-eleve">...</span></p>
     <p><b>Classe :</b> <span id="classe-eleve">...</span></p>
     <p><b>Matricule :</b> <span id="matricule-eleve">...</span></p>
     <p id="ligne-code" style="display:none"><b>Code Secret Parent :</b> <input id="code-secret" type="text" maxlength="4" placeholder="Ex: 1234" style="width:80px;padding:5px;text-align:center;"> <small>Seul le parent connaît ce code</small></p>
-    <table>
-      <tr><th>Matière</th><th>Devoir 1</th><th>Devoir 2</th><th>Devoir 3</th><th>Devoir 4</th><th style="display:none">Moyenne</th></tr>
-      <tr><td>Maths</td><td><input id="Maths-d1" type="number" min="0" max="20"></td><td><input id="Maths-d2" type="number" min="0" max="20"></td><td><input id="Maths-d3" type="number" min="0" max="20"></td><td><input id="Maths-d4" type="number" min="0" max="20"></td><td id="Maths-moy" class="moy-matiere" style="display:none">-</td></tr>
-      <tr><td>Français</td><td><input id="Francais-d1" type="number" min="0" max="20"></td><td><input id="Francais-d2" type="number" min="0" max="20"></td><td><input id="Francais-d3" type="number" min="0" max="20"></td><td><input id="Francais-d4" type="number" min="0" max="20"></td><td id="Francais-moy" class="moy-matiere" style="display:none">-</td></tr>
-      <tr><td>Anglais</td><td><input id="Anglais-d1" type="number" min="0" max="20"></td><td><input id="Anglais-d2" type="number" min="0" max="20"></td><td><input id="Anglais-d3" type="number" min="0" max="20"></td><td><input id="Anglais-d4" type="number" min="0" max="20"></td><td id="Anglais-moy" class="moy-matiere" style="display:none">-</td></tr>
-      <tr><td>Histoire-Géo</td><td><input id="Histoire-d1" type="number" min="0" max="20"></td><td><input id="Histoire-d2" type="number" min="0" max="20"></td><td><input id="Histoire-d3" type="number" min="0" max="20"></td><td><input id="Histoire-d4" type="number" min="0" max="20"></td><td id="Histoire-moy" class="moy-matiere" style="display:none">-</td></tr>
-      <tr><td>Physique-Chimie</td><td><input id="Physique-d1" type="number" min="0" max="20"></td><td><input id="Physique-d2" type="number" min="0" max="20"></td><td><input id="Physique-d3" type="number" min="0" max="20"></td><td><input id="Physique-d4" type="number" min="0" max="20"></td><td id="Physique-moy" class="moy-matiere" style="display:none">-</td></tr>
-      <tr><td>SVT</td><td><input id="SVT-d1" type="number" min="0" max="20"></td><td><input id="SVT-d2" type="number" min="0" max="20"></td><td><input id="SVT-d3" type="number" min="0" max="20"></td><td><input id="SVT-d4" type="number" min="0" max="20"></td><td id="SVT-moy" class="moy-matiere" style="display:none">-</td></tr>
-    </table>
+   <table>
+      <tr><th>Matière</th><th>Coef</th><th>Devoir 1</th><th>Devoir 2</th><th>Devoir 3</th><th>Devoir 4</th><th>Moyenne</th><th>Appréciation</th></tr>
+      <tbody id="corps-matieres"></tbody>
+   </table>
     <hr>
     <div id="zone-paiement">
       <h3>💰 Paiement Mensualité</h3>
       <label>Mois :</label>
       <select id="mois-paiement"><option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option></select><br><br>
-      <label>Montant :</label><input type="number" id="montant-paiement" value="10000"><br><br>
+      <label>Montant total :</label><input type="number" id="total-paiement" value="10000"><br><br>
+      <label>Montant versé :</label><input type="number" id="montant-paiement" value="10000"><br><br>
       <button onclick="marquerPaiement(true)" style="background:green">✅ Marquer comme PAYÉ</button>
       <button onclick="marquerPaiement(false)" style="background:red">❌ Marquer comme NON PAYÉ</button>
+      <button onclick="imprimerRecu()" style="background:#1e3a8a">🧾 Imprimer le reçu A5</button>
       <p id="statut-paiement"></p>
       <hr>
     </div>
-    <p style="display:none"><b>Moyenne Générale : <span id="moyenne">...</span> / 20</b></p>
+       <p style="text-align:center;font-size:20px"><b>Moyenne Générale : <span id="moyenne">...</span> / 20</b></p>
+           <div class="bulletin-only">
+      <p style="text-align:center;font-size:18px"><b>Mention : <span id="bull-mention">—</span> &nbsp;•&nbsp; Rang : <span id="bull-rang">—</span></b></p>
+      <div style="display:flex;justify-content:space-between;margin-top:40px">
+        <div style="text-align:center">Le Professeur Principal<br><br>________________</div>
+        <div style="text-align:center">Le Directeur<br><br>________________</div>
+      </div>
+      <p style="text-align:right;margin-top:20px">Fait le <span id="bull-date"></span></p>
+    </div>
     <p style="text-align:center" id="zone-boutons">
       <button onclick="sauvegarderNotes()">💾 Enregistrer les notes</button>
-      <button onclick="window.print()">🖨️ Imprimer</button>
+      <button onclick="imprimerBulletin()">🖨️ Imprimer</button>
     </p>
     <p style="text-align:center" id="texte-parent" hidden>👨‍👩‍👧 Lecture seule - Seul l'école peut modifier les notes</p>
   </div>
@@ -137,6 +162,84 @@ if(selectMois){
   const moisSauve = localStorage.getItem("mois_selectionne") || moisDefaut;
   selectMois.value = moisSauve;
   selectMois.addEventListener("change", function(){ localStorage.setItem("mois_selectionne", this.value); });
+}
+</script>
+<script>
+function imprimerRecu(){
+  let nom = document.getElementById("nom-eleve").textContent;
+  let classe = document.getElementById("classe-eleve").textContent;
+  let matricule = document.getElementById("matricule-eleve").textContent;
+  let mois = document.getElementById("mois-paiement").value;
+  let verse = Number(document.getElementById("montant-paiement").value);
+let total = Number(document.getElementById("total-paiement").value);
+let reste = total - verse;
+let montant = verse.toLocaleString('fr-FR');
+let mention = reste > 0 ? "⚠️ Acompte, reste à payer : " + reste.toLocaleString('fr-FR') + " FCFA" : "✅ Soldé, rien à compléter";
+  let date = new Date().toLocaleDateString('fr-FR');
+  let numero = "REC-" + Date.now().toString().slice(-6);
+
+  function unRecu(exemplaire){
+    return `
+    <div class="recu">
+      <div class="entete">
+        <p>RÉPUBLIQUE DU SÉNÉGAL</p>
+        <h1>🏫 INSTITUT LES PIONNIERS</h1>
+        <p class="devise">Excellence • Discipline • Réussite</p>
+      </div>
+      <div class="titre">
+        <span>🧾 REÇU DE PAIEMENT</span>
+        <span class="badge">${exemplaire}</span>
+      </div>
+      <div class="infos">
+        <div class="ligne"><span>N° Reçu</span><b>${numero}</b></div>
+        <div class="ligne"><span>Date</span><b>${date}</b></div>
+        <div class="ligne"><span>Élève</span><b>${nom}</b></div>
+        <div class="ligne"><span>Classe</span><b>${classe}</b></div>
+        <div class="ligne"><span>Matricule</span><b>${matricule}</b></div>
+        <div class="ligne"><span>Motif</span><b>Mensualité de ${mois}</b></div>
+        <div class="ligne"><span>Montant total</span><b>${total.toLocaleString('fr-FR')} FCFA</b></div>
+        <div class="ligne"><span>Statut</span><b>${mention}</b></div>
+      </div>
+      <div class="montant-box">
+        <span>MONTANT PAYÉ</span>
+        <b>${montant} FCFA</b>
+      </div>
+      <div class="signatures">
+        <div>Le Parent<br><br>________________</div>
+        <div>La Direction<br><br>________________</div>
+      </div>
+    </div>`;
+  }
+
+  let w = window.open("", "_blank");
+  w.document.write(`
+  <html><head><title>Reçu ${numero}</title>
+  <style>
+    @page{size:A4;margin:8mm}
+    *{box-sizing:border-box}
+    body{font-family:Arial;margin:0;color:#1e293b}
+    .recu{height:132mm;border:2px solid #1e3a8a;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+    .entete{background:#1e3a8a;color:white;text-align:center;padding:10px}
+    .entete p{margin:0;font-size:12px;letter-spacing:2px}
+    .entete h1{margin:4px 0;font-size:24px}
+    .entete .devise{letter-spacing:0;font-style:italic;color:#bfdbfe}
+    .titre{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 4px;font-size:19px;font-weight:bold;color:#1e3a8a}
+    .badge{background:#dbeafe;font-size:12px;padding:4px 10px;border-radius:20px}
+    .infos{padding:4px 18px}
+    .ligne{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted #cbd5e1;font-size:15px}
+    .ligne span{color:#64748b}
+    .montant-box{margin:10px 18px 0;background:#ecfdf5;border:2px solid #059669;border-radius:10px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+    .montant-box span{font-weight:bold;color:#065f46}
+    .montant-box b{font-size:26px;color:#059669}
+    .signatures{margin-top:auto;display:flex;justify-content:space-between;padding:14px 18px 16px;text-align:center;font-size:14px}
+    .decoupe{border-top:2px dashed #94a3b8;margin:6mm 0;text-align:center;color:#94a3b8;font-size:12px}
+  </style></head><body>
+  ${unRecu("Exemplaire Parent")}
+  <div class="decoupe">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+  ${unRecu("Exemplaire École")}
+  `);
+  w.document.close();
+  setTimeout(function(){ w.print(); }, 500);
 }
 </script>
 </body>

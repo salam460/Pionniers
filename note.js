@@ -3,6 +3,8 @@
 // - Trouve par matricule, jamais eleves[0]
 // - Si pas prof, impossible d'enregistrer
 // - Pousse eleves.json + eleves.js
+// - Matières + coefficients selon la série
+// - Moyenne générale pondérée
 // ==========================================
 
 let eleves = JSON.parse(localStorage.getItem("eleves_pionniers") || "[]");
@@ -13,7 +15,54 @@ const modeNote = paramsNote.get("mode") || ""; // "prof" si vient du tableau
 const EST_PROF = (modeNote === "prof");
 
 let eleve = null;
-let matieres = ["Maths","Francais","Anglais","Histoire","Physique","SVT"];
+
+// ===== MATIÈRES + COEFFICIENTS PAR SÉRIE =====
+// Les clés (Maths, Francais, Histoire...) sont les anciennes :
+// les notes déjà enregistrées restent compatibles.
+const LIBELLES = {
+  Maths: "Mathématiques",
+  Francais: "Français",
+  Anglais: "Anglais LV1",
+  Histoire: "Histoire-Géographie",
+  Physique: "Sciences Physiques",
+  SVT: "SVT",
+  Philosophie: "Philosophie",
+  LV2: "LV2",
+  EPS: "EPS"
+};
+
+const MATIERES_PAR_SERIE = {
+  "2nde L":  [ {cle:"Francais",coef:4},{cle:"Anglais",coef:3},{cle:"Histoire",coef:3},{cle:"Maths",coef:2},{cle:"SVT",coef:2},{cle:"Physique",coef:2},{cle:"LV2",coef:2},{cle:"EPS",coef:1} ],
+  "2nde S":  [ {cle:"Maths",coef:4},{cle:"Physique",coef:4},{cle:"SVT",coef:3},{cle:"Francais",coef:3},{cle:"Anglais",coef:2},{cle:"Histoire",coef:2},{cle:"LV2",coef:2},{cle:"EPS",coef:1} ],
+  "1ère L2": [ {cle:"Francais",coef:5},{cle:"Histoire",coef:5},{cle:"Anglais",coef:4},{cle:"LV2",coef:3},{cle:"Maths",coef:2},{cle:"EPS",coef:1} ],
+  "1ère S2": [ {cle:"Maths",coef:5},{cle:"Physique",coef:5},{cle:"SVT",coef:5},{cle:"Francais",coef:3},{cle:"Anglais",coef:2},{cle:"Histoire",coef:2},{cle:"EPS",coef:1} ],
+  "Tle L2":  [ {cle:"Philosophie",coef:6},{cle:"Histoire",coef:6},{cle:"Francais",coef:5},{cle:"Anglais",coef:4},{cle:"Maths",coef:2},{cle:"LV2",coef:2},{cle:"EPS",coef:1} ],
+  "Tle S2":  [ {cle:"SVT",coef:6},{cle:"Physique",coef:6},{cle:"Maths",coef:5},{cle:"Francais",coef:3},{cle:"Philosophie",coef:2},{cle:"Histoire",coef:2},{cle:"Anglais",coef:2},{cle:"EPS",coef:1} ]
+};
+
+function matieresEleve(){
+  if(!eleve || !eleve.classe) return MATIERES_PAR_SERIE["Tle L2"];
+  let c = eleve.classe;
+  if(c.startsWith("2nde L"))  return MATIERES_PAR_SERIE["2nde L"];
+  if(c.startsWith("2nde S"))  return MATIERES_PAR_SERIE["2nde S"];
+  if(c.startsWith("1ère L2")) return MATIERES_PAR_SERIE["1ère L2"];
+  if(c.startsWith("1ère S2")) return MATIERES_PAR_SERIE["1ère S2"];
+  if(c.startsWith("Tle S2"))  return MATIERES_PAR_SERIE["Tle S2"];
+  return MATIERES_PAR_SERIE["Tle L2"];
+}
+
+function genererLignesMatieres(){
+  let corps = document.getElementById("corps-matieres");
+  if(!corps) return;
+  let verrouille = EST_PROF ? "" : " disabled";
+  corps.innerHTML = matieresEleve().map(function(m){
+    let inputs = ["d1","d2","d3","d4"].map(function(d){
+      return '<td><input id="' + m.cle + '-' + d + '" type="number" min="0" max="20" step="0.25"' + verrouille + '></td>';
+    }).join("");
+    return '<tr><td>' + LIBELLES[m.cle] + '</td><td><b>' + m.coef + '</b></td>' + inputs +
+           '<td id="' + m.cle + '-moy" class="moy-matiere">-</td> <td id="' + m.cle + '-app">-</td></tr>';
+  }).join("");
+}
 
 // --- Si localStorage vide (téléphone parent), on charge eleves.json GitHub ---
 async function chargerEleveDepuisGithub(){
@@ -22,12 +71,10 @@ async function chargerEleveDepuisGithub(){
     if(r.ok){
       let data = await r.json();
       if(Array.isArray(data) && data.length > 0){
-        // On ne remplace pas si on a déjà la liste locale
         if(eleves.length === 0) eleves = data;
         let trouve = data.find(e => String(e.matricule) === String(matriculeNote));
         if(trouve){
           eleve = trouve;
-          // On met à jour la liste locale pour l'affichage
           let idx = eleves.findIndex(e => String(e.matricule) === String(matriculeNote));
           if(idx >= 0) eleves[idx] = eleve; else eleves.push(eleve);
           remplirChamps();
@@ -43,7 +90,6 @@ if(matriculeNote){
   eleve = eleves.find(e => String(e.matricule) === String(matriculeNote)) || null;
 }
 if(!eleve && matriculeNote){
-  // Pas trouvé en local, on essaie GitHub
   chargerEleveDepuisGithub();
 }
 
@@ -93,10 +139,15 @@ function remplirChamps(){
   if(matEl) matEl.textContent = eleve.matricule;
   let codeEl = document.getElementById("code-secret");
   if(codeEl) codeEl.value = eleve.code || "1234";
-if(!eleve.code) eleve.code = "1234";
-  matieres.forEach(function(m){
+  if(!eleve.code) eleve.code = "1234";
+  let ligneCode = document.getElementById("ligne-code");
+  if(ligneCode && EST_PROF) ligneCode.style.display = "block";
+
+  genererLignesMatieres();
+
+  matieresEleve().forEach(function(mat){
+    let m = mat.cle;
     let n = (eleve.notes && eleve.notes[m]) || {};
-    // Si notes[m] est un chiffre (ancien format), on le met en d1
     if(typeof n === "number") n = {d1: n};
     ["d1","d2","d3","d4"].forEach(function(d){
       let el = document.getElementById(m + "-" + d);
@@ -108,50 +159,76 @@ if(!eleve.code) eleve.code = "1234";
 
 if(eleve) remplirChamps();
 
+function appreciation(moy){
+  if(moy >= 16) return "Excellent";
+  if(moy >= 14) return "Très Bien";
+  if(moy >= 12) return "Bien";
+  if(moy >= 10) return "Passable";
+  if(moy >= 8) return "Insuffisant";
+  return "Faible";
+}
+
+
 function calculerMoyenne() {
-  let total = 0; let count = 0;
-  matieres.forEach(function(m){
+  let total = 0; let sommeCoef = 0;
+  matieresEleve().forEach(function(mat){
+    let m = mat.cle;
     let notes = ["d1","d2","d3","d4"].map(d => {
       let el = document.getElementById(m + "-" + d);
       return el ? el.value : "";
     }).filter(v => v !== "" && v != null).map(Number);
+    let elMoy = document.getElementById(m + "-moy");
     if(notes.length > 0){
       let moy = notes.reduce((a,b) => a+b, 0) / notes.length;
-      let elMoy = document.getElementById(m + "-moy");
+            let elApp = document.getElementById(m + "-app");
+      if(elApp) elApp.textContent = appreciation(moy);
       if(elMoy) elMoy.textContent = moy.toFixed(2);
-      total += moy; count++;
-    }
-  });
-  let elGen = document.getElementById("moyenne");
-  if(elGen) elGen.textContent = count ? (total/count).toFixed(2) : "...";
-  matieres.forEach(function(m){
+      total += moy * mat.coef;
+      sommeCoef += mat.coef;
+    } else if(elMoy) elMoy.textContent = "-";
     ["d1","d2","d3","d4"].forEach(function(d){
       let el = document.getElementById(m + "-" + d);
       if(el) el.oninput = calculerMoyenne;
     });
   });
-}
+  let elGen = document.getElementById("moyenne");
+  if(elGen) elGen.textContent = sommeCoef ? (total / sommeCoef).toFixed(2) : "...";
+
+  let moyGen = sommeCoef ? total / sommeCoef : 0;
+  let elMention = document.getElementById("bull-mention");
+  if(elMention) elMention.textContent = sommeCoef ? appreciation(moyGen) : "—";
+  let elRang = document.getElementById("bull-rang");
+  if(elRang && eleve){
+    let classe = eleves.filter(e => e.classe === eleve.classe && Number(e.moyenne) > 0)
+                       .sort((a,b) => Number(b.moyenne) - Number(a.moyenne));
+    let pos = classe.findIndex(e => String(e.matricule) === String(eleve.matricule));
+    elRang.textContent = pos >= 0 ? (pos + 1) + (pos === 0 ? "er" : "e") + " / " + classe.length : "—";
+  }
+  let elDate = document.getElementById("bull-date");
+  if(elDate) elDate.textContent = new Date().toLocaleDateString('fr-FR');
+  }
 
 // ===== SÉCURITÉ : SEUL LE PROF PEUT ENREGISTRER =====
 function sauvegarderNotes() {
   if(!EST_PROF){ alert("🔒 Lecture seule - Seul l'école peut modifier les notes"); return; }
   if(!eleve) return;
   eleve.notes = eleve.notes || {};
-  matieres.forEach(function(m){
-    let d1 = document.getElementById(m + "-d1").value;
-    let d2 = document.getElementById(m + "-d2").value;
-    let d3 = document.getElementById(m + "-d3").value;
-    let d4 = document.getElementById(m + "-d4").value;
-    eleve.notes[m] = { d1: d1, d2: d2, d3: d3, d4: d4 };
+  matieresEleve().forEach(function(mat){
+    let m = mat.cle;
+    eleve.notes[m] = {
+      d1: document.getElementById(m + "-d1").value,
+      d2: document.getElementById(m + "-d2").value,
+      d3: document.getElementById(m + "-d3").value,
+      d4: document.getElementById(m + "-d4").value
+    };
   });
-  // Le code ne change QUE si on est prof et que le champ n'est pas vide
   let codeInput = document.getElementById("code-secret");
   if(codeInput && codeInput.value.trim() !== "") eleve.code = codeInput.value.trim();
   let elGen = document.getElementById("moyenne");
   eleve.moyenne = elGen ? parseFloat(elGen.textContent) || 0 : 0;
   localStorage.setItem("eleves_pionniers", JSON.stringify(eleves));
   pousserApresSave();
-  alert("✅ Notes enregistrées avec Devoir 4 ! + Auto-push en cours...");
+  alert("✅ Notes enregistrées ! Moyenne pondérée : " + eleve.moyenne + " - Auto-push en cours...");
 }
 
 function marquerPaiement(paye) {
@@ -187,3 +264,12 @@ function afficherPaiement() {
   }
 }
 afficherPaiement();
+
+// ===== IMPRESSION BULLETIN =====
+function imprimerBulletin(){
+  let sep = location.search ? "&" : "?";
+  window.open(location.href + sep + "print=1", "_blank");
+}
+if(new URLSearchParams(location.search).get("print") === "1"){
+  setTimeout(function(){ window.print(); }, 1500);
+}

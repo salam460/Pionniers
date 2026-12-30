@@ -3,83 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DSDIGITAL.sn </title>
+  <title>DSDIGITAL.sn</title>
   <link rel="stylesheet" href="accueil.css">
+  <style>
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 20px;background:#fff;flex-wrap:wrap;text-align:left}
+    .topbar nav{display:flex;gap:18px;flex-wrap:wrap}
+    .topbar a{text-decoration:none;color:#0b4f8a;font-weight:600}
+    .deux-fenetres{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1100px;margin:20px auto;padding:0 16px;text-align:left}
+    .annonces,.emploi{background:#fff;border-radius:14px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+    .annonce{border-left:6px solid #16a34a;padding:10px 12px;margin:12px 0;background:#f8fafc;border-radius:10px;text-align:left}
+    .annonce h3{margin:0 0 6px}
+    .annonce p{margin:0;color:#444}
+    .annonce small{display:block;margin-top:8px;color:#888}
+    @media(max-width:700px){.deux-fenetres{grid-template-columns:1fr}}
+    .whatsapp-float{position:fixed;width:60px;height:60px;bottom:20px;right:20px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 10px rgba(0,0,0,.3);z-index:1000}
+  </style>
 </head>
 <body>
 
-  <header>
+<header>
   <h1>DSDIGITAL<span>.sn</span></h1>
   <p class="slogan">Excellence • Discipline • Réussite</p>
 </header>
 
-  <main>
-    <div class="hero">
-      <h2>Gérez votre école<br>simplement, sur téléphone.</h2>
-      <p>Liste des élèves, paiements et code parent.<br>Tout en 1 seul endroit.</p>
-      <a href="tableau.html" class="btn-principal">▶ Voir la démo - Classe 2nde A</a>
-      <p class="petit">Gratuit pour test pendant 1 semaine - 1 classe</p>
-    </div>
 
-    <div class="cartes">
-      <div class="carte">
-        <h3>👨‍🎓 Élèves</h3>
-        <p>Voir la liste par classe.<br>Rechercher par nom ou matricule.</p>
-      </div>
-      <div class="carte">
-        <h3>💰 Paiement</h3>
-        <p>Savoir en 1 seconde qui a payé<br>et qui n'a pas payé.</p>
-      </div>
-      <div class="carte">
-        <h3>🔒 Code Parent</h3>
-        <p>Code caché en ****.<br>Visible seulement au clic.</p>
-      </div>
-      <div class="carte">
-     <h3>🛡️ Gardien</h3>
-     <p>Contrôle à la porte.<br>Autorisé ou non autorisé<br>en 1 scan.</p>
-   </div>
-    </div>
 
-    <div class="comment">
-      <h3>Comment ça marche ?</h3>
-      <p><b>1.</b> Le directeur choisit 1 classe pour tester</p>
-      <p><b>2.</b> On met la liste des élèves</p>
-      <p><b>3.</b> Il teste pendant 1 semaine, il nous dit ce qu'il veut changer</p>
-    </div>
-  </main>
+<main>
+  <div class="hero">
+        <p class="petit">Ou <a href="accueil.html">voir l'exemple d'une école cliente : Les Pionniers de Rufisque</a></p>
+    <h2>Gérez votre école<br>simplement, sur téléphone.</h2>
+    <p>Liste des élèves, paiements et code parent.<br>Tout en 1 seul endroit.</p>
+    <a href="tableau.html" class="btn-principal">▶ Voir la démo - Classe 2nde A</a>
+    <p class="petit">Gratuit pour test pendant 1 semaine - 1 classe</p>
+  </div>
 
-  <footer>
-    <p>DSDIGITAL.sn | Pour les écoles privées et publiques du Sénégal - Gestion Scolaire RUFISQUE- 2026<br>Contact WhatsApp : 77 198 20 39 <br><a href="https://wa.me/221771982039?text=Bonjour%20DSDIGITAL.sn%2C%20je%20viens%20de%20voir%20la%20d%C3%A9mo%20...pour%20les%20%C3%A9coles%20priv%C3%A9es%20et%20publiques%20du%20S%C3%A9n%C3%A9gal
-   class="btn-whatsapp" target="_blank">
-   💬 Nous contacter sur WhatsApp
-</a></p>
-  </footer>
-  <!-- Bouton WhatsApp flottant DSDIGITAL -->
-<a href="https://wa.me/221771982039?text=Bonjour%20DSDIGITAL.sn%2C%20je%20veux%20des%20infos%20pour%20mon%20%C3%A9cole" target="_blank" class="whatsapp-float" title="Nous contacter sur WhatsApp">
-  <svg viewBox="0 0 32 32" width="32" height="32" fill="white"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7.1L4 29l7.3-2.3c1.4.8 3 1.2 4.7 1.2 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm5.9 17c-.3.8-1.6 1.6-2.2 1.6-.6.1-1.3.3-4.3-.9-3.6-1.5-5.9-5.1-6.1-5.4-.2-.2-1.5-2-1.5-3.7s.9-2.6 1.2-3c.3-.3.7-.4.9-.4h.7c.2 0 .5-.1.8.6l1.1 2.7c.1.2.2.5 0 .8l-.5.7-.5.6c-.2.2-.3.4-.1.8.2.4 1 1.7 2.2 2.7 1.5 1.4 2.8 1.8 3.2 2 .4.2.6.2.8-.1l1-1.2c.3-.3.5-.3.9-.2l2.7 1.3c.4.2.7.3.8.5 0 .1 0 .8-.3 1.5z"/></svg>
-</a>
 
-<style>
-.whatsapp-float{
-  position:fixed;
-  width:60px;
-  height:60px;
-  bottom:20px;
-  right:20px;
-  background:#25D366;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  box-shadow:2px 2px 10px rgba(0,0,0,0.3);
-  z-index:1000;
-  transition:transform 0.3s;
-}
-.whatsapp-float:hover{
-  transform:scale(1.1);
-}
-</style>
-  
+  <div class="cartes">
+    <div class="carte"><h3>👨‍🎓 Élèves</h3><p>Voir la liste par classe.<br>Rechercher par nom ou matricule.</p></div>
+    <div class="carte"><h3>💰 Paiement</h3><p>Savoir en 1 seconde qui a payé<br>et qui n'a pas payé.</p></div>
+    <div class="carte"><h3>🔒 Code Parent</h3><p>Code caché en ****.<br>Visible seulement au clic.</p></div>
+    <div class="carte"><h3>🛡️ Gardien</h3><p>Contrôle à la porte.<br>Autorisé ou non autorisé<br>en 1 scan.</p></div>
+  </div>
+
+  <div class="comment">
+    <h3>Comment ça marche ?</h3>
+    <p><b>1.</b> Le directeur choisit 1 classe pour tester</p>
+    <p><b>2.</b> On met la liste des élèves</p>
+    <p><b>3.</b> Il teste pendant 1 semaine, il nous dit ce qu'il veut changer</p>
+  </div>
+</main>
+
+<footer id="contact">
+  <p>DSDIGITAL.sn | Pour les écoles privées et publiques du Sénégal - Gestion Scolaire RUFISQUE - 2026<br>
+  Contact WhatsApp : 77 198 20 39<br>
+  <a href="https://wa.me/221771982039?text=Bonjour%20DSDIGITAL.sn%2C%20je%20viens%20de%20voir%20la%20d%C3%A9mo" class="btn-whatsapp" target="_blank">💬 Nous contacter sur WhatsApp</a></p>
+</footer>
+
+<a href="https://wa.me/221771982039?text=Bonjour%20DSDIGITAL.sn%2C%20je%20veux%20des%20infos%20pour%20mon%20%C3%A9cole" target="_blank" class="whatsapp-float">💬</a>
+
 
 </body>
 </html>

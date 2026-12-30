@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Se connecter</title>
+  <link rel="stylesheet" href="accueil.css">
+</head>
+<body>
+  <header class="topbar">
+    <strong>Les Pionniers de Rufisque</strong>
+    <nav>
+      <a href="accueil.html">Accueil</a>
+      <a href="bibliotheque.html">Bibliothèque</a>
+      <a href="professeurs.html">Professeurs</a>
+      <a href="direction.html">Direction</a>
+      <a href="contact.html">Contact</a>
+      <a href="connexion.html">Se connecter</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="emploi">
+      <h2>🔐 Se connecter</h2>
+
+      <label>Je suis :</label>
+      <select id="role">
+        <option value="directeur">Directeur</option>
+        <option value="secretaire">Secrétaire</option>
+        <option value="professeur">Professeur</option>
+        <option value="eleve">Élève</option>
+      </select>
+
+      <label>Mon code :</label>
+      <input type="password" id="code" placeholder="****">
+
+      <button onclick="connecter()">Entrer</button>
+      <p id="erreur"></p>
+    </section>
+  </main>
+
+  <script>
+   const acces = {
+   directeur:  { code: "KaFA130985@", page: "tableau-bord.html" },
+secretaire: { code: "BILLYJO", page: "tableau-bord.html" },
+  professeur: { code: "CLASS", page: "professeurs.html" },
+  eleve:      { code: "0000", page: "bibliotheque.html" }
+};
+
+    function connecter(){
+      const role = document.getElementById("role").value;
+      const code = document.getElementById("code").value;
+
+      if(code === acces[role].code){
+        sessionStorage.setItem("role", role);
+        sessionStorage.setItem("codeTableau", code);
+        window.location.href = acces[role].page;
+      } else {
+        document.getElementById("erreur").textContent = "Code incorrect.";
+      }
+    }
+  </script>
+</body>
+</html>

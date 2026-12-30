@@ -76,15 +76,30 @@ button:hover {
   transform: scale(1.05);
   cursor: pointer;
 }
+    @media print{
+      body > *:not(#fenetre-interne){display:none !important}
+      #fenetre-interne{position:static;background:white;padding:0;overflow:visible}
+      .boite-interne{box-shadow:none;max-width:100%;min-height:auto;margin:0;border-radius:0}
+      .barre-interne{display:none !important}
+      #iframe-interne{height:255mm}
+       html,body{margin:0;padding:0}
+    }
+
   </style>
 </head>
 <body>
 <script>
-  const MOT_PROFS = "KaFA130985@";
-  const MOT_DEMO = "DEMO2026";
+  const MOT_DIRECTEUR = "FAKA130985@";
+  const MOT_SECRETAIRE = "BILLYJOE4";
+  const MOT_PROFS = "CLASSE";
+  const MOT_DEMO = "demo2027";
+  
 
-  let essai = prompt("Accès réservé - Entrez le mot de passe :");
-  if (essai === MOT_PROFS) {
+  let essai = sessionStorage.getItem("codeTableau");
+if (!essai) {
+  essai = prompt("Accès réservé - Entrez le mot de passe :");
+}
+  if (essai === MOT_PROFS || essai === MOT_DIRECTEUR || essai === MOT_SECRETAIRE) {
     window.MODE_DEMO = false;
   } else if (essai === MOT_DEMO) {
     window.MODE_DEMO = true;
@@ -108,38 +123,37 @@ button:hover {
   <div class="barre">
     <input type="text" id="recherche" placeholder="Rechercher nom ou matricule..." oninput="afficherEleves()">
 
-    <select id="filtreClasse" onchange="afficherEleves()">
+        <select id="filtreClasse" onchange="afficherEleves()">
      <option value="Toutes">Toutes les classes</option>
-     <option value="2nde A">2nde A</option>
-     <option value="2nde B">2nde B</option>
-     <option value="1ère A">1ère A</option>
-     <option value="1ère B">1ère B</option>
-     <option value="Terminale A">Terminale A</option>
-     <option value="Terminale B">Terminale B</option>
-    <option value="Diplômé">Diplômé</option>
+     <option value="2nde LA">2nde LA</option>
+     <option value="2nde LB">2nde LB</option>
+     <option value="2nde SA">2nde SA</option>
+     <option value="2nde SB">2nde SB</option>
+     <option value="1ère L2A">1ère L2A</option>
+     <option value="1ère L2B">1ère L2B</option>
+     <option value="1ère S2A">1ère S2A</option>
+     <option value="1ère S2B">1ère S2B</option>
+     <option value="Tle L2A">Tle L2A</option>
+     <option value="Tle L2B">Tle L2B</option>
+     <option value="Tle S2A">Tle S2A</option>
+     <option value="Tle S2B">Tle S2B</option>
+     <option value="Diplômé">Diplômé</option>
    </select>
   </div>
-  <!-- ✅ NOUVEAU : CARTES DES CLASSES - À AJOUTER ICI -->
-  <div id="cartes-classes"></div>
-  <div id="total" style="text-align:center; font-weight:800; color:#1e3a8a; font-size:16px; margin:10px 0;"></div>
-    <!-- BOUTONS TRANSFERT - Pour le directeur -->
-<div style="display:flex; gap:10px; justify-content:center; max-width:980px; margin:10px auto;">
-  <button onclick="exporterEleves()" style="background:#1e3a8a; color:white; border:none; padding:11px 18px; border-radius:12px; font-weight:700; cursor:pointer;">
-    ⬇️ Exporter les élèves
-  </button>
-  <button onclick="document.getElementById('input-import').click()" style="background:#16a34a; color:white; border:none; padding:11px 18px; border-radius:12px; font-weight:700; cursor:pointer;">
-    ⬆️ Importer les élèves
-  </button>
-  <input type="file" id="input-import" accept=".json" style="display:none;" onchange="importerEleves(event)">
-</div>
-<button onclick="demanderToken()" style="background:#0f172a; color:white; border:none; padding:11px 18px; border-radius:12px; font-weight:700; cursor:pointer;">
-  🔑 Connecter GitHub (1 fois)
-</button>
-<button onclick="reparerEleves()" style="background:#f59e0b; color:white; border:none; padding:11px 18px; border-radius:12px; font-weight:700; cursor:pointer;">
-  🔧 Réparer (si erreur / code manquant)
-</button>
 
-    <!-- ✅ NOUVEAU : DÉTAIL LÉGER - S'OUVRE QUAND TU CLIQUES SUR UNE CARTE -->
+ <!-- BARRE D'OUTILS - Directeur -->
+<div class="barre-outils">
+  <button class="outil outil-export" onclick="exporterEleves()">⬇️ Exporter</button>
+  <button class="outil outil-import" onclick="document.getElementById('input-import').click()">⬆️ Importer</button>
+  <input type="file" id="input-import" accept=".json" style="display:none;" onchange="importerEleves(event)">
+  <button class="outil outil-github" onclick="demanderToken()">🔑 GitHub</button>
+  <button class="outil outil-reparer" onclick="reparerEleves()">🔧 Réparer</button>
+</div>
+     <!-- CARTES DES CLASSES -->
+  <div id="cartes-classes"></div>
+  <p id="total" style="text-align:center; font-weight:bold;"></p>
+
+  <!-- DÉTAIL : S'OUVRE QUAND TU CLIQUES SUR UNE CARTE -->
   <div id="detail-classe"></div>
 
   <!-- Ancien tableau gardé caché pour ne rien casser -->
@@ -155,28 +169,33 @@ button:hover {
     <h3>➕ Ajouter un élève</h3>
     <input type="text" id="nom" placeholder="Nom complet">
     <input type="text" id="matricule" placeholder="Auto" readonly>
-    <select id="classeAjout">
-      <option value="Terminale A">Terminale A</option>
-      <option value="Terminale B">Terminale B</option>
-      <option value="1ère A">1ère A</option>
-      <option value="1ère B">1ère B</option>
-      <option value="2nde A">2nde A</option>
-      <option value="2nde B">2nde B</option>
+        <select id="classeAjout">
+      <option value="2nde LA">2nde LA</option>
+      <option value="2nde LB">2nde LB</option>
+      <option value="2nde SA">2nde SA</option>
+      <option value="2nde SB">2nde SB</option>
+      <option value="1ère L2A">1ère L2A</option>
+      <option value="1ère L2B">1ère L2B</option>
+      <option value="1ère S2A">1ère S2A</option>
+      <option value="1ère S2B">1ère S2B</option>
+      <option value="Tle L2A">Tle L2A</option>
+      <option value="Tle L2B">Tle L2B</option>
+      <option value="Tle S2A">Tle S2A</option>
+      <option value="Tle S2B">Tle S2B</option>
     </select>
     <button class="vert" onclick="ajouterEleve()">Ajouter</button>
   </div>
 
-  <!-- ===== AJOUTER PLUSIEURS ÉLÈVES D'UN COUP ===== -->
-<div style="background:#eef2ff; padding:15px; border-radius:10px; margin-top:15px;">
+ <!-- ===== AJOUTER PLUSIEURS ÉLÈVES D'UN COUP ===== -->
+<div class="ajout ajout-plusieurs">
   <h3>📋 Ajouter plusieurs élèves d'un coup</h3>
-  <p style="color:#666; margin-top:0;">Colle ta liste, 1 élève par ligne. Exemple :<br>
-  <b>Aminata Diallo, 2nde A</b><br>
-  <b>Moussa Fall, 2nde A</b></p>
-  
-  <textarea id="liste-eleves" rows="6" placeholder="Aminata Diallo, 2nde A&#10;Moussa Fall, 2nde A&#10;Fatou Ndiaye, 1ère" style="width:100%; padding:12px; font-size:16px; border-radius:8px;"></textarea>
-  <br><br>
-  <button onclick="ajouterPlusieursEleves()" style="background:#2563eb; color:white; border:none; padding:13px 25px; font-size:16px; border-radius:8px; cursor:pointer;">✅ AJOUTER TOUT LE MONDE</button>
-  <p id="msg-bulk" style="font-weight:bold;"></p>
+  <p class="aide-bulk">Colle ta liste, 1 élève par ligne, avec la classe complète. Exemple :<br>
+  <b>Aminata Diallo, 2nde LA</b><br>
+  <b>Moussa Fall, 2nde SA</b><br>
+  <b>Fatou Ndiaye, 1ère L2A</b></p>
+  <textarea id="liste-eleves" rows="6" placeholder="Aminata Diallo, 2nde LA&#10;Moussa Fall, 2nde SA&#10;Fatou Ndiaye, 1ère L2A"></textarea>
+  <button class="btn-bulk" onclick="ajouterPlusieursEleves()">✅ AJOUTER TOUT LE MONDE</button>
+  <p id="msg-bulk"></p>
 </div>
 
 <!-- ===== FENETRE INTERNE : CARTE / NOTES S'OUVRENT ICI ===== -->

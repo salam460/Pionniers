@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Les Pionniers de Rufisque - Accueil</title>
+  <link rel="stylesheet" href="accueil.css">
+  <style>
+    body { font-family: Arial, sans-serif; background:#f2f5f3; margin:0; }
+    .hero-ecole {
+      background: linear-gradient(135deg,#0b6e2f,#0a4d21); color:white;
+      text-align:center; padding:45px 20px;
+    }
+    .hero-ecole h2 { font-size:34px; margin:0 0 8px; }
+    .hero-ecole p { margin:0; opacity:.9; }
+    .contenu { max-width:1100px; margin:auto; padding:15px; }
+    .deux-fenetres { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    @media (max-width:700px){ .deux-fenetres{ grid-template-columns:1fr; } }
+    .fenetre { background:white; border-radius:12px; padding:15px; text-align:left; }
+    .fenetre h3 { margin-top:0; color:#0b6e2f; }
+    .annonce { border-left:6px solid #f39c12; background:#f8fafc; border-radius:10px; padding:10px 12px; margin:12px 0; }
+    .annonce h4 { margin:0 0 6px; }
+    .annonce p { margin:0; color:#444; }
+    .annonce small { display:block; margin-top:8px; color:#888; }
+    .annonce img { max-width:100%; border-radius:8px; margin-top:8px; }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <strong>Les Pionniers de Rufisque</strong>
+  <nav>
+    <a href="accueil.html">Accueil</a>
+    <a href="bibliotheque.html">Bibliothèque</a>
+    <a href="professeurs.html">Professeurs</a>
+    <a href="direction.html">Direction</a>
+    <a href="contact.html">Contact</a>
+    <a href="connexion.html">Se connecter</a>
+  </nav>
+</header>
+
+<div class="hero-ecole">
+  <h2>🏫 Les Pionniers de Rufisque</h2>
+  <p>Excellence • Discipline • Réussite</p>
+    <p style="margin-top:18px">
+    <a href="connexion.html" style="background:#f39c12;color:white;padding:13px 26px;border-radius:30px;text-decoration:none;font-weight:bold;font-size:17px">🔐 Se connecter à la plateforme</a>
+  </p>
+</div>
+
+<div class="contenu">
+  <div class="deux-fenetres">
+    <section class="fenetre">
+      <h3>📢 Dernières annonces</h3>
+      <div id="listeAnnonces"></div>
+    </section>
+    <section class="fenetre">
+      <h3>🗓️ Emplois du temps &amp; activités</h3>
+      <div id="listeAutres"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const pubs = JSON.parse(localStorage.getItem("publications") || "[]");
+
+  function carte(p) {
+    let media = "";
+    if (p.fichierData && p.fichierType && p.fichierType.startsWith("image/")) {
+      media = `<img src="${p.fichierData}">`;
+    } else if (p.fichierData) {
+      media = `<p><a href="${p.fichierData}" target="_blank">📄 Ouvrir le document</a></p>`;
+    }
+    return `
+      <article class="annonce">
+        <h4>${p.titre}</h4>
+        <p>${p.texte || ""}</p>
+        ${media}
+        <small>Publié par ${p.auteur || "Direction"} • ${p.date}</small>
+      </article>`;
+  }
+
+  const annonces = pubs.filter(p => p.type === "annonce");
+  const autres = pubs.filter(p => p.type !== "annonce");
+
+  document.getElementById("listeAnnonces").innerHTML =
+    annonces.length ? annonces.slice(0,5).map(carte).join("") : "<p>Aucune annonce pour le moment.</p>";
+  document.getElementById("listeAutres").innerHTML =
+    autres.length ? autres.slice(0,5).map(carte).join("") : "<p>Rien pour le moment.</p>";
+</script>
+
+</body>
+</html>

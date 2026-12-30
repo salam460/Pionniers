@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord - Direction</title>
+  <link rel="stylesheet" href="accueil.css">
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f5f3; margin: 0; }
+    .contenu { max-width: 1100px; margin: auto; padding: 15px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; }
+    .stat { background: white; border-radius: 12px; padding: 15px; text-align: center; }
+    .stat b { font-size: 28px; color: #0b6e2f; display: block; }
+
+    .grille { display: grid; grid-template-columns: 1.2fr 1fr; gap: 15px; align-items: start; }
+    @media (max-width: 700px) { .grille { grid-template-columns: 1fr; } }
+
+    .carte { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+    .carte h2 { margin-top: 0; color: #0b6e2f; text-align: left; }
+
+    .acces { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 700px) { .acces { grid-template-columns: 1fr; } }
+
+    .entete-pub { display: flex; align-items: center; gap: 12px; margin-bottom: 5px; }
+    .entete-pub .logo {
+      background: linear-gradient(135deg, #f39c12, #e67e22);
+      color: white; font-size: 26px; width: 52px; height: 52px;
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .entete-pub h2 { margin: 0; color: #222; }
+    .entete-pub p { margin: 2px 0 0; color: #777; font-size: 14px; }
+
+    #formPub { display: flex; flex-direction: column; gap: 10px; }
+    #formPub label { text-align: left; }
+    #formPub input, #formPub textarea {
+      width: 100%; padding: 10px; font-size: 16px;
+      border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box;
+    }
+    .compteur { text-align: right; color: #999; font-size: 12px; margin-top: -6px; }
+
+    .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .type-carte {
+      border: 2px solid #ddd; border-radius: 12px; padding: 14px 6px;
+      text-align: center; cursor: pointer; background: white; position: relative;
+    }
+    .type-carte .icone { font-size: 26px; display: block; }
+    .type-carte b { display: block; margin: 6px 0 2px; }
+    .type-carte small { color: #777; }
+    .type-carte.actif { border-color: #f39c12; background: #fff7e8; }
+    .type-carte.actif::after { content: "●"; color: #f39c12; position: absolute; top: 6px; right: 10px; }
+
+    .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .zone {
+      border: 2px dashed #b9cbe0; border-radius: 12px; padding: 14px;
+      text-align: center; cursor: pointer; background: #f4f8fd;
+    }
+    .zone.pdf { border-color: #f0b6b6; background: #fdf4f4; }
+    .zone .icone { font-size: 26px; display: block; }
+    .zone small { color: #777; display: block; }
+
+    #apercuFichier { display: none; background: #f6f6f6; border-radius: 10px; padding: 10px; font-size: 14px; text-align: left; }
+    .info-bleue { background: #eaf2fd; color: #1a4f8a; border-radius: 8px; padding: 10px; font-size: 14px; text-align: left; }
+
+    .btn {
+      display: block; width: 100%; padding: 12px; background: #0b6e2f; color: white;
+      border: none; border-radius: 8px; font-size: 16px; text-align: center;
+      text-decoration: none; box-sizing: border-box; cursor: pointer;
+    }
+    .btn-gris { background: #555; }
+    .btn-publier { background: linear-gradient(90deg, #f39c12, #e67e22); font-size: 18px; font-weight: bold; padding: 16px; }
+
+    #listeGestion { max-height: 600px; overflow-y: auto; }
+    .pub { border: 1px solid #ddd; border-radius: 10px; padding: 10px; margin-bottom: 10px; text-align: left; }
+    .pub h3 { margin: 8px 0 4px; }
+    .badge { background: #e6f4ea; color: #0b6e2f; padding: 3px 8px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .suppr { background: #c0392b; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; float: right; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>📊 Tableau de bord</h1>
+    <nav>
+      <a href="accueil.html">Accueil</a>
+      <a href="direction.html">Voir la page Direction</a>
+      <a href="#" onclick="deconnexion()">Déconnexion</a>
+    </nav>
+  </header>
+
+  <div class="contenu">
+
+    <div class="stats">
+      <div class="stat"><b id="nbAnnonces">0</b>Annonces</div>
+      <div class="stat"><b id="nbEmplois">0</b>Emplois du temps</div>
+      <div class="stat"><b id="nbActivites">0</b>Activités</div>
+    </div>
+
+    <section class="carte">
+      <h2>🔐 Accès Direction</h2>
+      <div class="acces">
+        <a href="tableau.html" class="btn">📋 Élèves et notes</a>
+        <a href="direction.html" class="btn btn-gris">👀 Page Direction publique</a>
+      </div>
+    </section>
+
+    <div class="grille">
+
+      <section class="carte">
+        <div class="entete-pub">
+          <div class="logo">📢</div>
+          <div>
+            <h2>Nouvelle publication</h2>
+            <p>Publiez une annonce, un emploi du temps ou une activité</p>
+          </div>
+        </div>
+
+        <div id="formPub">
+          <label><b>Type de publication *</b></label>
+          <div class="types">
+            <div class="type-carte actif" data-type="annonce" onclick="choisirType(this)">
+              <span class="icone">📢</span><b>Annonce</b><small>Information importante</small>
+            </div>
+            <div class="type-carte" data-type="emploi" onclick="choisirType(this)">
+              <span class="icone">🗓️</span><b>Emploi du temps</b><small>Horaires &amp; cours</small>
+            </div>
+            <div class="type-carte" data-type="activite" onclick="choisirType(this)">
+              <span class="icone">👥</span><b>Activité</b><small>Événement, sortie...</small>
+            </div>
+          </div>
+
+          <label><b>Titre *</b></label>
+          <input type="text" id="titrePub" maxlength="80"
+                 placeholder="Ex : Réunion parents-professeurs" oninput="majCompteur()">
+          <div class="compteur" id="compteur">0 / 80</div>
+
+          <textarea id="textePub" rows="4" placeholder="Écris ici..."></textarea>
+
+          <label><b>Joindre un fichier</b> <small>(optionnel)</small></label>
+          <div class="zones">
+            <div class="zone" onclick="ouvrirFichier('image/*')">
+              <span class="icone">🖼️</span><b>Insérer une image</b>
+              <small>JPG, PNG : affiche, photo...</small>
+            </div>
+            <div class="zone pdf" onclick="ouvrirFichier('.pdf')">
+              <span class="icone">📄</span><b>Insérer un PDF</b>
+              <small>Document, règlement, programme...</small>
+            </div>
+          </div>
+          <input type="file" id="fichierPub" style="display:none" onchange="montrerFichier()">
+          <div id="apercuFichier"></div>
+
+          <input type="text" id="lienVideo" placeholder="Ou colle un lien vidéo YouTube">
+          <div class="info-bleue">ℹ️ Le contenu apparaîtra immédiatement sur l'onglet Direction après publication.</div>
+          <button class="btn btn-publier" onclick="publier()">📢 Publier sur l'onglet Direction</button>
+        </div>
+      </section>
+
+      <section class="carte">
+        <h2>🗂️ Mes publications</h2>
+        <div id="listeGestion"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    const role = sessionStorage.getItem("role");
+    if (role !== "directeur" && role !== "secretaire") {
+      alert("Accès réservé à la direction.");
+      window.location.href = "connexion.html";
+    }
+
+    function deconnexion() {
+      sessionStorage.removeItem("role");
+      window.location.href = "connexion.html";
+    }
+
+    const noms = {
+      annonce: "📢 Annonce",
+      emploi: "🗓️ Emploi du temps",
+      activite: "🎒 Activité"
+    };
+
+    let typeChoisi = "annonce";
+
+    function choisirType(carte) {
+      document.querySelectorAll(".type-carte").forEach(c => c.classList.remove("actif"));
+      carte.classList.add("actif");
+      typeChoisi = carte.dataset.type;
+    }
+
+    function majCompteur() {
+      const n = document.getElementById("titrePub").value.length;
+      document.getElementById("compteur").textContent = n + " / 80";
+    }
+
+    function ouvrirFichier(accept) {
+      const input = document.getElementById("fichierPub");
+      input.accept = accept;
+      input.click();
+    }
+
+    function montrerFichier() {
+      const f = document.getElementById("fichierPub").files[0];
+      const zone = document.getElementById("apercuFichier");
+      if (!f) { zone.style.display = "none"; return; }
+      const tropLourd = f.size > 2 * 1024 * 1024;
+      zone.style.display = "block";
+      zone.innerHTML = "📎 <b>" + f.name + "</b> · " +
+        (f.size / 1024 / 1024).toFixed(1) + " Mo " +
+        (tropLourd ? "❌ <b style='color:#c0392b'>Trop lourd, 2 Mo max</b>" : "✅");
+    }
+
+    function getPubs() {
+      return JSON.parse(localStorage.getItem("publications") || "[]");
+    }
+
+    function publier() {
+      const type = typeChoisi;
+      const titre = document.getElementById("titrePub").value.trim();
+      const texte = document.getElementById("textePub").value.trim();
+      const fichier = document.getElementById("fichierPub").files[0];
+      const lienVideo = document.getElementById("lienVideo").value.trim();
+
+      if (!titre) { alert("Mets au moins un titre."); return; }
+      if (!texte && !fichier && !lienVideo) {
+        alert("Écris un texte, choisis un fichier, ou colle un lien vidéo.");
+        return;
+      }
+      if (fichier && fichier.size > 2 * 1024 * 1024) {
+        alert("Ce fichier fait " + (fichier.size / 1024 / 1024).toFixed(1) +
+              " Mo. La limite est de 2 Mo. Compresse-le d'abord.");
+        return;
+      }
+
+      const enregistrer = (fichierData, fichierType) => {
+        const pubs = getPubs();
+        pubs.unshift({
+          id: Date.now(),
+          type, titre, texte, fichierData, fichierType, lienVideo,
+          auteur: role === "directeur" ? "👨‍💼 Le Directeur" : "👩‍💼 La Secrétaire",
+          date: new Date().toLocaleDateString("fr-FR")
+        });
+        localStorage.setItem("publications", JSON.stringify(pubs));
+
+        document.getElementById("titrePub").value = "";
+        document.getElementById("textePub").value = "";
+        document.getElementById("fichierPub").value = "";
+        document.getElementById("lienVideo").value = "";
+        document.getElementById("apercuFichier").style.display = "none";
+        majCompteur();
+
+        afficher();
+        alert("Publié ! C'est maintenant visible dans l'onglet Direction.");
+      };
+
+      if (fichier) {
+        const lecteur = new FileReader();
+        lecteur.onload = () => enregistrer(lecteur.result, fichier.type);
+        lecteur.readAsDataURL(fichier);
+      } else {
+        enregistrer(null, null);
+      }
+    }
+
+    function supprimer(id) {
+      if (!confirm("Supprimer cette publication ?")) return;
+      const pubs = getPubs().filter(p => p.id !== id);
+      localStorage.setItem("publications", JSON.stringify(pubs));
+      afficher();
+    }
+
+    function afficher() {
+      const pubs = getPubs();
+      const liste = document.getElementById("listeGestion");
+      liste.innerHTML = pubs.length ? "" : "<p>Aucune publication.</p>";
+
+      pubs.forEach(p => {
+        liste.innerHTML += `
+          <article class="pub">
+            <button class="suppr" onclick="supprimer(${p.id})">Supprimer</button>
+            <span class="badge">${noms[p.type]}</span>
+            <h3>${p.titre}</h3>
+            <small>Publié par ${p.auteur || "Direction"} · ${p.date}</small>
+          </article>`;
+      });
+
+      document.getElementById("nbAnnonces").textContent =
+        pubs.filter(p => p.type === "annonce").length;
+      document.getElementById("nbEmplois").textContent =
+        pubs.filter(p => p.type === "emploi").length;
+      document.getElementById("nbActivites").textContent =
+        pubs.filter(p => p.type === "activite").length;
+    }
+
+    afficher();
+  </script>
+
+</body>
+</html>
